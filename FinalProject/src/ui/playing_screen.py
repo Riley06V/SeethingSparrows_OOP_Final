@@ -120,5 +120,6 @@ class PlayingScreen(Screen):
     def draw(self, surface: pygame.Surface) -> None:
         """Background, slingshot, then everything in the level."""
         surface.blit(self.__background, (0, 0))
-        self.__slingshot.draw(surface)
+        self.__slingshot.draw_front(surface)
+        self.__slingshot.draw_back(surface)
         self.__level.draw_level(surface)
