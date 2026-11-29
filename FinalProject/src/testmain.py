@@ -1,11 +1,8 @@
-
-"""Pymunk Ball Simulation."""
-
 from pathlib import Path
 import pygame
 import pymunk
 
-from objects import BasicBird, FastBird, Ball, Block
+from objects import BasicBird, Ball, Block
 from slingshot import Slingshot
 
 
