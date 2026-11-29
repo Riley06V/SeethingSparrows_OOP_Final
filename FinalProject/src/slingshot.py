@@ -12,6 +12,7 @@ class Slingshot:
         self.space = space
         self.bird = bird[0]
         self.position = pymunk.Vec2d(x, y)
+        self.bird.body.position = self.position
 
         self.ground_y = ground_y
         self.max_drag = max_drag

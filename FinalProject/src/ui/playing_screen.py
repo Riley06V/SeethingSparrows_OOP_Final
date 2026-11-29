@@ -40,7 +40,7 @@ class PlayingScreen(Screen):
         self.__space.gravity = self.GRAVITY
         self.__space.sleep_time_threshold = 0.5  # still for 0.5s = asleep (used for the end check)
         self.__add_walls()
-
+        self.__space.sleep_time_threshold = 0.5
         background = pygame.image.load(str(theme.ASSETS_DIR / "background.png")).convert()
         self.__background = pygame.transform.scale(background, (theme.WIDTH, theme.HEIGHT))
 
@@ -50,7 +50,7 @@ class PlayingScreen(Screen):
             raise ValueError(f"level {level} doesn't exist yet")
         self.__level: Level = built
         # Mikel's slingshot takes the list of birds and loads the first one
-        self.__slingshot = Slingshot(self.__space, self.__level.birds, *self.SLING_POS)
+        self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
         self.__finished: bool = False  # True once the level's end check passes
 
     @property
@@ -95,8 +95,14 @@ class PlayingScreen(Screen):
 
     def restart(self) -> None:
         """Put everything back where the level started."""
-        self.__slingshot.reset()
         self.__level.reset_stuff()  # Jason's reset for every bird, block and cat
+        self.__level.bird_index = 0
+        self.__slingshot = Slingshot(
+            self.__space,
+            self.__level.current_bird(),
+            *self.SLING_POS,
+        )
+        
         self.__finished = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
@@ -112,10 +118,14 @@ class PlayingScreen(Screen):
     def update(self, dt: float) -> None:
         """Step the physics, then check if the level is over."""
         self.__space.step(dt)
-        if self.__level.check_terminal(self.__space):
-            # later this is where the cleared/failed screen gets pushed
-            self.restart()
-            self.__finished = True
+        if self.__slingshot.launched and self.__slingshot.bird.body.is_sleeping:
+            next_bird = self.__level.get_next_bird()
+            if next_bird is not None:
+                self.__slingshot = Slingshot(self.__space, next_bird, *self.SLING_POS)
+                self.__level.check_loss(self.__level.space, False)
+            else:
+                # No birds left — handle level end / restart here
+                self.__level.check_loss(self.__level.space, True)
 
     def draw(self, surface: pygame.Surface) -> None:
         """Background, slingshot, then everything in the level."""
