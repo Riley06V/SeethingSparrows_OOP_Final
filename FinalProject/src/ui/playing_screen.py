@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 __author__ = "Riley Valdez"
-__date__ = "2026/11/25"
+__date__ = "2026/11/29"
 __license__ = "MIT"
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __maintainer__ = "Riley Valdez"
 
 from typing import TYPE_CHECKING
@@ -16,7 +16,9 @@ import pygame
 import pymunk
 
 from ui import theme
-from ui.hud import Hud
+from ui.end_screens import LevelClearedScreen, LevelFailedScreen, stars_for
+from ui.hud import Hud, ScoreBoard
+from ui.particles import DamageWatcher, ParticleSystem
 from ui.pause_screen import PauseScreen
 from ui.screens import Screen
 from level import Level
@@ -41,7 +43,6 @@ class PlayingScreen(Screen):
         self.__space.gravity = self.GRAVITY
         self.__space.sleep_time_threshold = 0.5  # still for 0.5s = asleep (used for the end check)
         self.__add_walls()
-        self.__space.sleep_time_threshold = 0.5
         background = pygame.image.load(str(theme.ASSETS_DIR / "background.png")).convert()
         self.__background = pygame.transform.scale(background, (theme.WIDTH, theme.HEIGHT))
 
@@ -50,10 +51,15 @@ class PlayingScreen(Screen):
         if built is None:
             raise ValueError(f"level {level} doesn't exist yet")
         self.__level: Level = built
-        # Mikel's slingshot takes the list of birds and loads the first one
+        # Mikel's slingshot holds one bird at a time, Jason's level keeps the line of birds
         self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
-        self.__finished: bool = False  # True once the level's end check passes
+        self.__finished: bool = False  # True once a cleared/failed card went up
         self.__hud = Hud(self.pause, self.restart)  # pause + reset buttons, top-left
+        self.__score_board = ScoreBoard()           # score, top-right
+        # watcher notices when blocks/cats lose health, particles subscribe to it
+        self.__particles = ParticleSystem()
+        self.__damage = DamageWatcher(self.__level.objects + self.__level.pigs)
+        self.__damage.subscribe(self.__particles.on_damage)
 
     @property
     def level_number(self) -> int:
@@ -77,7 +83,7 @@ class PlayingScreen(Screen):
 
     @property
     def finished(self) -> bool:
-        """True once the level is over (bird stopped moving)."""
+        """True once the level is over (cleared or failed)."""
         return self.__finished
 
     def __add_walls(self) -> None:
@@ -100,20 +106,32 @@ class PlayingScreen(Screen):
         """The pause and reset buttons."""
         return self.__hud
 
+    @property
+    def score_board(self) -> ScoreBoard:
+        """The score in the top-right corner."""
+        return self.__score_board
+
+    @property
+    def particles(self) -> ParticleSystem:
+        """The debris bits flying around."""
+        return self.__particles
+
+    @property
+    def damage_watcher(self) -> DamageWatcher:
+        """Watches blocks and cats for damage."""
+        return self.__damage
+
     def pause(self) -> None:
         """Put the pause card on top. The level stops updating under it."""
         self.game.push(PauseScreen(self.game, self))
 
     def restart(self) -> None:
         """Put everything back where the level started."""
-        self.__level.reset_stuff()  # Jason's reset for every bird, block and cat
-        self.__level.bird_index = 0
-        self.__slingshot = Slingshot(
-            self.__space,
-            self.__level.current_bird(),
-            *self.SLING_POS,
-        )
-        
+        self.__level.reset_stuff()  # Jason's reset for every bird, block and cat (and bird_index)
+        self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
+        self.__score_board.set_score(self.__level.score)  # back to 0
+        self.__particles.clear()
+        self.__damage.reset()  # everything is back to full health, don't count that as damage
         self.__finished = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
@@ -130,22 +148,52 @@ class PlayingScreen(Screen):
             return  # pressing on a HUD button shouldn't grab the bird
         self.__slingshot.handle_event(event)
 
+    @property
+    def birds_left(self) -> int:
+        """Birds still waiting in line after the one on the slingshot."""
+        return len(self.__level.birds) - self.__level.bird_index - 1
+
     def update(self, dt: float) -> None:
-        """Step the physics, then check if the level is over."""
+        """Step the physics, then once the bird stops, decide what happens next."""
         self.__space.step(dt)
-        if self.__slingshot.launched and self.__slingshot.bird.body.is_sleeping:
-            next_bird = self.__level.get_next_bird()
-            if next_bird is not None:
-                self.__slingshot = Slingshot(self.__space, next_bird, *self.SLING_POS)
-                self.__level.check_loss(self.__level.space, False)
-            else:
-                # No birds left — handle level end / restart here
-                self.__level.check_loss(self.__level.space, True)
+        self.__score_board.set_score(self.__level.score)  # goes up as cats get knocked out
+        self.__damage.check()          # anything hurt this frame? -> particles burst
+        self.__particles.update(dt)
+        if self.__finished or not self.__slingshot.launched:
+            return  # still aiming, or a card is already up
+        if not self.__slingshot.bird.body.is_sleeping:
+            return  # bird is still moving
+        if self.__level.all_cats_dead():
+            self.__end(cleared=True)
+        elif self.birds_left > 0:
+            self.__load_next_bird()
+        else:
+            self.__end(cleared=False)
+
+    def __load_next_bird(self) -> None:
+        """Put the next bird in line on the slingshot."""
+        # I move the index myself instead of calling get_next_bird(), so running
+        # out of birds shows my card instead of closing the window
+        self.__level.bird_index += 1
+        self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
+
+    def __end(self, cleared: bool) -> None:
+        """Level over: put the cleared or failed card on top."""
+        self.__finished = True
+        if cleared:
+            has_next = self.__level_number + 1 in Factory.LEVELS
+            card = LevelClearedScreen(self.game, self, int(self.__level.score),
+                                      stars_for(self.birds_left), has_next)
+            self.game.push(card)
+        else:
+            self.game.push(LevelFailedScreen(self.game, self))
 
     def draw(self, surface: pygame.Surface) -> None:
-        """Background, slingshot, everything in the level, then the HUD on top."""
+        """Background, slingshot back, level, slingshot front, particles, HUD + score."""
         surface.blit(self.__background, (0, 0))
-        self.__slingshot.draw_front(surface)
-        self.__slingshot.draw_back(surface)
+        self.__slingshot.draw_back(surface)   # back arm behind the birds
         self.__level.draw_level(surface)
+        self.__slingshot.draw_front(surface)  # front arm over the bird, so it sits in the fork
+        self.__particles.draw(surface)
         self.__hud.draw(surface)
+        self.__score_board.draw(surface)

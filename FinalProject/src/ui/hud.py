@@ -1,13 +1,13 @@
 #! /usr/bin/env python3
 
-"""The in-game buttons in the top-left corner (pause and reset)."""
+"""The in-game HUD: pause and reset buttons top-left, score top-right."""
 
 from __future__ import annotations
 
 __author__ = "Riley Valdez"
-__date__ = "2026/11/26"
+__date__ = "2026/11/29"
 __license__ = "MIT"
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __maintainer__ = "Riley Valdez"
 
 import pygame
@@ -91,3 +91,41 @@ class Hud:
         """Draw both buttons."""
         for button in self.__buttons:
             button.draw(screen)
+
+
+class ScoreBoard:
+    """The score in the top-right corner of the level."""
+
+    MARGIN: int = 28     # gap from the top and right edges, same feel as the buttons
+    FONT_SIZE: int = 40
+
+    def __init__(self) -> None:
+        """Start at 0."""
+        self.__score: int = 0
+        self.__image: pygame.Surface = self.__render(0)
+
+    @property
+    def score(self) -> int:
+        """The number being shown."""
+        return self.__score
+
+    @property
+    def rect(self) -> pygame.Rect:
+        """Where the text goes, pinned to the top-right corner."""
+        return self.__image.get_rect(topright=(theme.WIDTH - self.MARGIN, self.MARGIN))
+
+    def set_score(self, score: float) -> None:
+        """Show a new score (whole points, never below 0)."""
+        new = max(0, int(score))  # Jason's score can be a float
+        if new != self.__score:
+            # only re-render the text when the number actually changes, not every frame
+            self.__score = new
+            self.__image = self.__render(new)
+
+    def __render(self, score: int) -> pygame.Surface:
+        """White outlined text like the menu title. 1100 shows as 1,100."""
+        return theme.outlined_text(f"SCORE  {score:,}", self.FONT_SIZE, theme.WHITE, theme.DARK, 4)
+
+    def draw(self, screen: pygame.Surface) -> None:
+        """Put the score on the screen."""
+        screen.blit(self.__image, self.rect)

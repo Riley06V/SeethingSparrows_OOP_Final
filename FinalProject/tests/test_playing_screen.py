@@ -3,17 +3,19 @@
 """Unit tests for playing_screen.py."""
 
 __author__ = "Riley Valdez"
-__date__ = "2026/11/28"
+__date__ = "2026/11/29"
 __license__ = "MIT"
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __maintainer__ = "Riley Valdez"
 
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, PropertyMock, patch
 
 import pygame
+import pymunk
 
 from tests.helpers import start_pygame
+from ui.end_screens import LevelClearedScreen, LevelFailedScreen
 from ui.pause_screen import PauseScreen
 from ui.playing_screen import PlayingScreen
 
@@ -64,23 +66,99 @@ class TestPlayingScreen(unittest.TestCase):
         self.screen.update(0.05)
         self.assertNotEqual(bird.body.position, start)
 
-    def test_level_finishes(self) -> None:
-        """Once the level says it's over, finished turns on (Level is mocked)."""
-        self.assertFalse(self.screen.finished)
-        with patch.object(self.screen.level, "check_terminal", return_value=True):
+    def bird_stops(self, cats_dead: bool) -> None:
+        """Launch, then pretend the bird stopped (and whether every cat is gone)."""
+        self.launch()
+        with patch.object(pymunk.Body, "is_sleeping", new_callable=PropertyMock,
+                          return_value=True), \
+                patch.object(self.screen.level, "all_cats_dead", return_value=cats_dead):
             self.screen.update(0.016)
+
+    def test_nothing_while_aiming(self) -> None:
+        """No card while the bird is still on the slingshot."""
+        self.screen.update(0.016)
+        self.game.push.assert_not_called()
+        self.assertFalse(self.screen.finished)
+
+    def test_nothing_while_flying(self) -> None:
+        """No card while the bird is still moving."""
+        self.launch()
+        self.screen.update(0.016)
+        self.game.push.assert_not_called()
+
+    def test_next_bird(self) -> None:
+        """Cats left and birds left: the next bird goes on the slingshot."""
+        first = self.screen.slingshot.bird
+        self.bird_stops(cats_dead=False)
+        self.assertIs(self.screen.slingshot.bird, self.screen.level.birds[1])
+        self.assertIsNot(self.screen.slingshot.bird, first)
+        self.assertFalse(self.screen.slingshot.launched)
+        self.game.push.assert_not_called()
+
+    def test_cleared_with_first_bird(self) -> None:
+        """All cats gone with the first bird: cleared card, 3 stars."""
+        self.bird_stops(cats_dead=True)
+        card = self.game.push.call_args.args[0]
+        self.assertIsInstance(card, LevelClearedScreen)
+        self.assertEqual(card.stars, 3)
         self.assertTrue(self.screen.finished)
 
-    def test_r_resets(self) -> None:
-        """R puts the bird back and clears finished."""
-        self.launch()
-        self.screen.update(0.05)
-        with patch.object(self.screen.level, "check_terminal", return_value=True):
+    def test_failed_on_last_bird(self) -> None:
+        """Last bird stops and a cat is still there: failed card."""
+        self.screen.level.bird_index = len(self.screen.level.birds) - 1
+        self.assertEqual(self.screen.birds_left, 0)
+        self.bird_stops(cats_dead=False)
+        self.assertIsInstance(self.game.push.call_args.args[0], LevelFailedScreen)
+        self.assertTrue(self.screen.finished)
+
+    def test_card_only_once(self) -> None:
+        """After the card goes up, more updates don't push another one."""
+        self.bird_stops(cats_dead=True)
+        with patch.object(pymunk.Body, "is_sleeping", new_callable=PropertyMock,
+                          return_value=True):
             self.screen.update(0.016)
+        self.game.push.assert_called_once()
+
+    def test_r_resets(self) -> None:
+        """R after a card puts bird 1 back on the slingshot and clears finished."""
+        self.bird_stops(cats_dead=True)
         self.screen.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_r))
+        self.assertIs(self.screen.slingshot.bird, self.screen.level.birds[0])
         self.assertEqual(self.screen.slingshot.bird.body.position, PlayingScreen.SLING_POS)
         self.assertFalse(self.screen.slingshot.launched)
         self.assertFalse(self.screen.finished)
+        self.assertEqual(self.screen.level.bird_index, 0)
+
+    def test_score_follows_level(self) -> None:
+        """The top-right score shows Jason's level score after each update."""
+        self.screen.level.score = 600.0
+        self.screen.update(0.016)
+        self.assertEqual(self.screen.score_board.score, 600)
+
+    def test_restart_resets_score(self) -> None:
+        """Restarting puts the score back to 0."""
+        self.screen.level.score = 600.0
+        self.screen.update(0.016)
+        self.screen.restart()
+        self.assertEqual(self.screen.score_board.score, 0)
+
+    def test_particles_subscribed(self) -> None:
+        """The particles are listening to the damage watcher."""
+        self.assertEqual(self.screen.damage_watcher.listener_count, 1)
+
+    def test_damage_makes_particles(self) -> None:
+        """Hurting a cat makes debris fly."""
+        self.screen.level.pigs[0].take_damage(50)
+        self.screen.update(0.016)
+        self.assertGreater(len(self.screen.particles.particles), 0)
+
+    def test_restart_clears_particles(self) -> None:
+        """Restarting removes the debris and doesn't count the heal as damage."""
+        self.screen.level.pigs[0].take_damage(50)
+        self.screen.update(0.016)
+        self.screen.restart()
+        self.screen.update(0.016)
+        self.assertEqual(self.screen.particles.particles, ())
 
     def click(self, pos: tuple[int, int]) -> None:
         """Press and let go at the same spot."""
