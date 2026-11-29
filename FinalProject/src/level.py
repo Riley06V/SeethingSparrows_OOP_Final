@@ -1,6 +1,7 @@
-from objects import Object,Ball,Block, Damageable, Cat
+from objects import Object,Ball,Block, Damageable, Cat, Bird
 from slingshot import Slingshot
 import pygame
+import sys
 
 class Level:
 
@@ -11,6 +12,7 @@ class Level:
         # self.objects = object_list
         # self.score = score
         # self.birds = bird_q
+        self.bird_index = 0
         self.objects = object_list
         self.score = score
         self.birds = bird_q
@@ -31,7 +33,19 @@ class Level:
         self.pigs.append(pig)
         self.shape_to_obj[pig.physics_shape] = pig
 
-    def _handle_collision(self, arbiter, space, data) -> None:
+    def current_bird(self) -> Bird :
+        if self.bird_index < len(self.birds):
+            return self.birds[self.bird_index]
+        return None
+
+    def get_next_bird(self):
+        self.bird_index +=1
+        if self.bird_index < len(self.birds):
+            return self.birds[self.bird_index]
+        else:
+            self.check_loss(self.space, True)
+
+    def _handle_collision(self, arbiter, space, _data) -> None:
         
         # if not any(bird.launched for bird in self.birds):
         #     return
@@ -55,6 +69,9 @@ class Level:
         if obj.body in space.bodies:
             space.remove(obj.body, obj.physics_shape)
 
+    def all_cats_dead(self) -> bool:
+        return all(pig.body not in self.space.bodies for pig in self.pigs)
+
     
     def level_score(self):
         
@@ -62,16 +79,22 @@ class Level:
 
     
 
-    def check_terminal(self, space) -> bool:
-        if self.birds and self.birds[0].body.is_sleeping:
-            print("Bird is asleep - terminal condition met!")
-            return True
-        return False
+    def check_loss(self, space, bool) -> None:
+        if bool == True:
+            print("you have lost")
+            pygame.quit()
+            sys.exit()
+        else:
+            if self.all_cats_dead():
+                print("You win!")
+                pygame.quit()
+                sys.exit()
+            
         
     def reset_stuff(self) -> None:
     
         self.score = 0.0
-
+        self.bird_index = 0
         for obj in self.objects:
             obj.reset()
             if obj.body not in self.space.bodies:
@@ -84,8 +107,11 @@ class Level:
 
         for bird in self.birds:
             bird.reset()
+            if bird.body in self.space.bodies:
+                self.space.remove(bird.body, bird.physics_shape)
 
     def draw_level(self, screen) -> None:
+
         for obj in self.objects:
             obj.draw(screen)
         for bird in self.birds:

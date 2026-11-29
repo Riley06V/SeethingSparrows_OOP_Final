@@ -43,6 +43,7 @@ LEVEL_1 = {
     "birds": [
         "basic",
         "basic",
+        "basic"
     ],
 }
 
