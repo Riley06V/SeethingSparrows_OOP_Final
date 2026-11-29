@@ -1,3 +1,4 @@
+
 """Handles slingshot dragging and launching."""
 from pathlib import Path
 import pygame
@@ -106,6 +107,10 @@ class Slingshot:
         # Remove bird from physics simulation
         if self.in_space and self.bird.body in self.space.bodies:
             self.space.remove(self.bird.body, self.bird.physics_shape)
+            self.space.remove(
+                self.bird.body,
+                self.bird.physics_shape
+            )
             self.in_space = False
 
         self.dragging = False
