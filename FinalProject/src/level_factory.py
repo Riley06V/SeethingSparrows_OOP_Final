@@ -38,7 +38,7 @@ LEVEL_1 = {
         {"x": 700, "y": 270, "material": "wood", "shape": "crate"},
     ],
     "pigs": [
-        {"x": 600, "y": 400, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 600, "y": 400, "radius": 20, "health": 25, "bounce": 0.1},
     ],
     "birds": [
         "basic",
@@ -47,16 +47,186 @@ LEVEL_1 = {
     ],
 }
 
+LEVEL_2 = {
+    "blocks": [
+        # Left glass pillar (x = 560)
+        {"x": 560, "y": 690, "material": "glass", "shape": "crate"},
+        {"x": 560, "y": 630, "material": "glass", "shape": "crate"},
+        {"x": 560, "y": 570, "material": "glass", "shape": "crate"},
+
+        # Right glass pillar (x = 680)
+        {"x": 680, "y": 690, "material": "glass", "shape": "crate"},
+        {"x": 680, "y": 630, "material": "glass", "shape": "crate"},
+        {"x": 680, "y": 570, "material": "glass", "shape": "crate"},
+
+        # Heavy stone roof + weight on top
+        # Heavy stone roof + weight on top
+        {"x": 620, "y": 525, "material": "stone", "shape": "horizontal_beam"},
+        {"x": 580, "y": 490, "material": "stone", "shape": "box"},
+        {"x": 660, "y": 490, "material": "stone", "shape": "box"},
+    ],
+    "pigs": [
+        {"x": 620, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
+        {"x": 620, "y": 490, "radius": 20, "health": 25, "bounce": 0.1},
+    ],
+    "birds": [
+        "basic",
+        "fast",
+        "basic",
+    ],
+}
+
+LEVEL_3 = {
+    "blocks": [
+        # Front stone shield wall (x = 500)
+        {"x": 500, "y": 690, "material": "stone", "shape": "crate"},
+        {"x": 500, "y": 630, "material": "stone", "shape": "crate"},
+        {"x": 500, "y": 570, "material": "stone", "shape": "crate"},
+        {"x": 500, "y": 510, "material": "stone", "shape": "crate"},
+
+        # Inner wood room (x = 620 and x = 740)
+        {"x": 620, "y": 690, "material": "wood", "shape": "crate"},
+        {"x": 620, "y": 630, "material": "wood", "shape": "crate"},
+        {"x": 740, "y": 690, "material": "wood", "shape": "crate"},
+        {"x": 740, "y": 630, "material": "wood", "shape": "crate"},
+
+        # Fragile glass roof
+        {"x": 680, "y": 585, "material": "glass", "shape": "horizontal_beam"},
+    ],
+    "pigs": [
+        {"x": 680, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
+        {"x": 820, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
+    ],
+    "birds": [
+        "basic",
+        "basic",
+        "fast",
+    ],
+}
+
+LEVEL_4 = {
+    "blocks": [
+        # Tower 1 (x = 500, wood)
+        {"x": 500, "y": 690, "material": "wood", "shape": "crate"},
+        {"x": 500, "y": 630, "material": "wood", "shape": "crate"},
+        {"x": 500, "y": 570, "material": "wood", "shape": "crate"},
+        {"x": 500, "y": 510, "material": "wood", "shape": "crate"},
+        {"x": 500, "y": 450, "material": "wood", "shape": "crate"},
+
+        # Tower 2 (x = 630, glass base + wood)
+        {"x": 630, "y": 690, "material": "glass", "shape": "crate"},
+        {"x": 630, "y": 630, "material": "wood", "shape": "crate"},
+        {"x": 630, "y": 570, "material": "wood", "shape": "crate"},
+        {"x": 630, "y": 510, "material": "wood", "shape": "crate"},
+        {"x": 630, "y": 450, "material": "wood", "shape": "crate"},
+        {"x": 630, "y": 390, "material": "wood", "shape": "crate"},
+
+        # Tower 3 (x = 760, glass base + stone)
+        {"x": 760, "y": 690, "material": "glass", "shape": "crate"},
+        {"x": 760, "y": 630, "material": "stone", "shape": "crate"},
+        {"x": 760, "y": 570, "material": "stone", "shape": "crate"},
+        {"x": 760, "y": 510, "material": "stone", "shape": "crate"},
+        {"x": 760, "y": 450, "material": "stone", "shape": "crate"},
+    ],
+    "pigs": [
+        {"x": 565, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 695, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 825, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
+    ],
+    "birds": [
+        "fast",
+        "basic",
+        "basic",
+    ],
+}
+
+LEVEL_5 = {
+    "blocks": [
+        # Fort A (x = 520 to 640)
+        {"x": 520, "y": 690, "material": "stone", "shape": "crate"},
+        {"x": 520, "y": 630, "material": "wood", "shape": "crate"},
+        {"x": 520, "y": 570, "material": "glass", "shape": "crate"},
+        {"x": 640, "y": 690, "material": "stone", "shape": "crate"},
+        {"x": 640, "y": 630, "material": "wood", "shape": "crate"},
+        {"x": 640, "y": 570, "material": "glass", "shape": "crate"},
+        {"x": 580, "y": 525, "material": "wood", "shape": "horizontal_beam"},
+
+        # Fort B (x = 800 to 920)
+        {"x": 800, "y": 690, "material": "wood", "shape": "crate"},
+        {"x": 800, "y": 630, "material": "wood", "shape": "crate"},
+        {"x": 800, "y": 570, "material": "glass", "shape": "crate"},
+        {"x": 920, "y": 690, "material": "wood", "shape": "crate"},
+        {"x": 920, "y": 630, "material": "wood", "shape": "crate"},
+        {"x": 920, "y": 570, "material": "glass", "shape": "crate"},
+        {"x": 860, "y": 525, "material": "stone", "shape": "horizontal_beam"},
+    ],
+    "pigs": [
+        {"x": 580, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 860, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 860, "y": 490, "radius": 20, "health": 50, "bounce": 0.1},
+    ],
+    "birds": [
+        "basic",
+        "fast",
+        "basic",
+        "fast",
+    ],
+}
+
+LEVEL_6 = {
+    "blocks": [
+        # Outer stone walls (x = 500 and x = 860)
+        {"x": 500, "y": 690, "material": "stone", "shape": "crate"},
+        {"x": 500, "y": 630, "material": "stone", "shape": "crate"},
+        {"x": 500, "y": 570, "material": "stone", "shape": "crate"},
+        {"x": 860, "y": 690, "material": "stone", "shape": "crate"},
+        {"x": 860, "y": 630, "material": "stone", "shape": "crate"},
+        {"x": 860, "y": 570, "material": "stone", "shape": "crate"},
+
+        # Inner glass pillars (x = 620 and x = 740)
+        {"x": 620, "y": 690, "material": "glass", "shape": "crate"},
+        {"x": 620, "y": 630, "material": "glass", "shape": "crate"},
+        {"x": 620, "y": 570, "material": "glass", "shape": "crate"},
+        {"x": 620, "y": 510, "material": "glass", "shape": "crate"},
+        {"x": 740, "y": 690, "material": "glass", "shape": "crate"},
+        {"x": 740, "y": 630, "material": "glass", "shape": "crate"},
+        {"x": 740, "y": 570, "material": "glass", "shape": "crate"},
+        {"x": 740, "y": 510, "material": "glass", "shape": "crate"},
+
+        # Center throne + top beam
+        {"x": 680, "y": 690, "material": "wood", "shape": "crate"},
+        {"x": 680, "y": 465, "material": "wood", "shape": "horizontal_beam"},
+    ],
+    "pigs": [
+        {"x": 560, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
+        {"x": 800, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
+        {"x": 680, "y": 640, "radius": 25, "health": 50, "bounce": 0.1},
+    ],
+    "birds": [
+        "fast",
+        "basic",
+        "fast",
+        "basic",
+    ],
+}
+
 class Factory:
 
     LEVELS = {
-        1: LEVEL_1
+        1: LEVEL_1,
+        2: LEVEL_2,
+        3: LEVEL_3,
+        4: LEVEL_4,
+        5: LEVEL_5,
+        6: LEVEL_6
+
     }
     
     """level parameters are self, object_list, score, bird_q, pig_list"""
 
     def create_level(self, space, number) -> Level:
         # number = input("enter level number")
+        
         if number not in self.LEVELS:
             raise ValueError(f"level number {number} does not exist")
         blueprint = self.LEVELS[number]
@@ -84,58 +254,6 @@ class Factory:
             level.add_bird(bird)
 
         return level
-            # print("base level")
-            # block_list = []
-            # level_one = Level([],0,[],[],[])
-            # base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            # assets_dir = os.path.join(base_dir, "assets")
-            # bird_image = pygame.image.load(os.path.join(assets_dir, "red_bird.png"))
-            # block_image = pygame.image.load(os.path.join(assets_dir, "Stone_Box.png"))
-            # pig_image = pygame.image.load(os.path.join(assets_dir, "SmallCat.png"))
-            # glass_image = pygame.image.load(os.path.join(assets_dir, "Glass_Crate.png"))
-            # wood_image = pygame.image.load(os.path.join(assets_dir, "Wood_Box.png"))
-            # bird = Ball(space, 150, 500, 0, 0, bird_image, radius=20, bounce=0.5)
-            # bird2 = Ball(space, 15, 50, 0, 0, bird_image, radius=20, bounce=0.5)
-            
-            # stone = Block(space, 500, 450, 0, 0, block_image, size=60, bounce=0)
-            # stone2 = Block(space, 500, 350, 0, 0, block_image, size=60, bounce=0)
-            # stone3 = Block(space, 500, 250, 0, 0, block_image, size=60, bounce=0)
-            # stone4 = Block(space, 500, 150, 0, 0, block_image, size=60, bounce=0)
-
-            # glass = Block(space, 600, 450, 0, 0, glass_image, size=70, bounce=0.1)
-            # glass2 = Block(space, 600, 350, 0, 0, glass_image, size=70, bounce=0.1)
-            # glass3 = Block(space, 600, 325, 0, 0, glass_image, size=70, bounce=0.1)
-            # glass4 = Block(space, 600, 300, 0, 0, glass_image, size=70, bounce=0.1)
-            # glass5 = Block(space, 600, 650, 0, 0, glass_image, size=70, bounce=0.1)
-
-            # wood = Block(space, 700, 450, 0, 0, wood_image, size=70, bounce=0)
-            # wood2 = Block(space, 700, 350, 0, 0, wood_image, size=70, bounce=0)
-            # wood3 = Block(space, 700, 325, 0, 0, wood_image, size=70, bounce=0)
-            # wood4 = Block(space, 700, 300, 0, 0, wood_image, size=70, bounce=0)
-            # wood5 = Block(space, 700, 275, 0, 0, wood_image, size=70, bounce=0)
-            # wood6 = Block(space, 700, 250, 0, 0, wood_image, size=70, bounce=0)
-            # wood7 = Block(space, 700, 225, 0, 0, wood_image, size=70, bounce=0)
-            # wood8 = Block(space, 700, 200, 0, 0, wood_image, size=70, bounce=0)
-            # fake_pig = Ball(space, 600, 140,0,0,pig_image, radius=20, bounce=0.1)
-
-            # block_list = [stone,stone2,stone3,stone4,glass,glass2,glass3,glass4,glass5,wood,wood2,wood3,wood4,wood5,wood6
-            #               ,wood7,wood8]
-
-            # for block in block_list:
-            #     level_one.add_block(block)
-            # # level_one.add_block(stone)
-            # # level_one.add_block(stone2)
-            # # level_one.add_block(stone3)
-            # # level_one.add_block(stone4)
-            # level_one.add_bird(bird)
-            # level_one.add_bird(bird2)
-            # level_one.add_pig(fake_pig)
-            # # object_list = [block, block2,block3,block4]
-            # # bird_list = [bird,bird2]  # list all objects
-            # # pig_list = [fake_pig]
-            
-            # return level_one
-        # is where the hard coded levels are made
-        pass
+           
 
     

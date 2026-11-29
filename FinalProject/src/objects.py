@@ -47,7 +47,7 @@ class Object:
         assets = {
             # Birds
             "basic_bird": "LeaderBird.png",
-            "fast_bird": "LeaderBird.png",  # FIXME: replace with fast bird image
+            "fast_bird": "FastBird.png",  # FIXME: replace with fast bird image
 
             # Cats
             "cat": "MediumCat.png",
@@ -67,7 +67,7 @@ class Object:
             "stone_box": "Stone_Box.png",
             "stone_box_damaged": "Damaged2_Stone_Box.png",
             "stone_beam": "StoneTwoByFour.png",
-            "stone_beam_damaged": "Damaged3_StoneTwoByFour.png",
+            "stone_beam_damaged": "Damaged2_StoneTwoByFour.png",
 
             # Glass blocks
             "glass_crate": "Glass_Crate.png",
