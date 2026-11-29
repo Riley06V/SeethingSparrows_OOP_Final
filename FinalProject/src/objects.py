@@ -439,15 +439,6 @@ class FastBird(Bird):
 class Cat(Ball, Damageable):
     """A destructible circular enemy."""
 
-    def __init__(
-        self, space, x, y, v_x, v_y, radius, health, bounce,
-        resistance=0.5, points=500, mass=1
-    ):
-        super().__init__(
-            space, x, y, v_x, v_y,
-            "cat", radius, bounce, mass,
-            damaged_asset_name="cat_damaged"
-        )
     def __init__(self, space, x, y, v_x, v_y, radius, health, bounce,
                  resistance=1, points=500, mass=1):
         super().__init__(space, x, y, v_x, v_y, "cat", radius, bounce, mass,

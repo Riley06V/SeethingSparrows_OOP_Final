@@ -9,7 +9,7 @@ import pymunk
 class Slingshot:
     """Manages dragging and launching the bird."""
 
-    def __init__(self, space, bird, x, y, max_drag=100, 
+    def __init__(self, space, bird, x, y, max_drag=100,
                  launch_multiplier=10, ground_y=720):
         self.space = space
         self.bird = bird
@@ -132,6 +132,6 @@ class Slingshot:
 
         # Align front image with back image
         image_rect = self.back_image.get_rect()
-        image_rect.midbottom = (round(self.position.x),self.ground_y)
+        image_rect.midbottom = (round(self.position.x), self.ground_y)
 
         screen.blit(self.front_image, image_rect.topleft)
