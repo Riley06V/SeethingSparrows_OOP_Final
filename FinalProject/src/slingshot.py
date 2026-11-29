@@ -20,7 +20,7 @@ class Slingshot:
         self.in_space = True
 
         # Remove bird from physics until it is launched
-        self.space.remove(self.bird.body, self.bird.shape)
+        self.space.remove(self.bird.body, self.bird.physics_shape)
         self.in_space = False
 
     def handle_event(self, event):
@@ -71,7 +71,7 @@ class Slingshot:
             return
 
         # Add bird back to physics simulation
-        self.space.add(self.bird.body, self.bird.shape)
+        self.space.add(self.bird.body, self.bird.physics_shape)
         self.in_space = True
 
         # Calculate launch velocity
@@ -86,7 +86,7 @@ class Slingshot:
 
         # Remove bird from physics simulation
         if self.in_space:
-            self.space.remove(self.bird.body, self.bird.shape)
+            self.space.remove(self.bird.body, self.bird.physics_shape)
             self.in_space = False
 
         self.dragging = False

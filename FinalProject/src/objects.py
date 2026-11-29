@@ -82,8 +82,8 @@ class Object:
             raise ValueError(f"Unknown asset: {name}")
 
         if name not in Object._loaded_assets:
-            path = Path(__file__).parent / "assets" / assets[name]
-
+            # Current (looks in FinalProject/src/assets/)
+            path = Path(__file__).parent.parent / "assets" / assets[name]
             if not path.is_file():
                 raise FileNotFoundError(f"Asset not found: {path}")
 
@@ -280,7 +280,7 @@ class Block(Object, Damageable):
 
     SHAPES = {
         "crate": (60, 60),
-        "square": (40, 40),
+        "box": (40, 40),
         "vertical_beam": (25, 120),
         "horizontal_beam": (120, 25)
     }
@@ -446,7 +446,7 @@ class Cat(Ball, Damageable):
 
     def __init__(
         self, space, x, y, v_x, v_y, radius, health, bounce,
-        resistance=1, points=500, mass=1
+        resistance=0.5, points=500, mass=1
     ):
         super().__init__(
             space, x, y, v_x, v_y,

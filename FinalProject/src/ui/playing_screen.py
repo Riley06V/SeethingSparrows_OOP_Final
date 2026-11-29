@@ -114,6 +114,7 @@ class PlayingScreen(Screen):
         self.__space.step(dt)
         if self.__level.check_terminal(self.__space):
             # later this is where the cleared/failed screen gets pushed
+            self.restart()
             self.__finished = True
 
     def draw(self, surface: pygame.Surface) -> None:
