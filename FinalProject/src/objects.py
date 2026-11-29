@@ -50,8 +50,8 @@ class Object:
             "fast_bird": "LeaderBird.png",  # FIXME: replace with fast bird image
 
             # Cats
-            "cat": "MediumCat.png",  # FIXME: replace with pig image
-            "cat_damaged": "Damaged_MediumCat.png",  # FIXME: replace with damaged pig image
+            "cat": "MediumCat.png",
+            "cat_damaged": "Damaged_MediumCat.png",
 
             # Wood blocks
             "wood_crate": "Wood_Crate.png",
@@ -82,7 +82,7 @@ class Object:
             raise ValueError(f"Unknown asset: {name}")
 
         if name not in Object._loaded_assets:
-            path = Path(__file__).parent / "assets" / assets[name]
+            path = Path(__file__).resolve().parent.parent / "assets" / assets[name]
 
             if not path.is_file():
                 raise FileNotFoundError(f"Asset not found: {path}")
@@ -177,7 +177,7 @@ class Ball(Object):
     """A circular physics object (birds and pigs)."""
 
     def __init__(self, space, x, y, v_x, v_y, asset_name, radius, bounce, mass=1,
-                 damaged_asset_name=None):
+                 damaged_asset_name=None, add_to_space=True):
 
         moment = pymunk.moment_for_circle(mass, 0, radius)
         image_size = (int(2 * radius), int(2 * radius))
@@ -196,14 +196,15 @@ class Ball(Object):
         self.body.position = (x, y)
         self.body.velocity = (v_x, v_y)
 
-        self.add_to_space()
+        if add_to_space:
+            self.add_to_space()
         self.get_initial_state()
 
 
 class Damageable:
     """Mixin for objects that can receive damage."""
 
-    # These image attributes are supplied by Object.
+    # These image attributes are supplied by Object
     base_image: pygame.Surface
     damaged_image: pygame.Surface | None
     current_image: pygame.Surface | None
@@ -359,10 +360,8 @@ class Bird(Ball):
     """Base class for birds and their abilities."""
 
     def __init__(self, space, x, y, asset_name, radius, bounce, mass=1):
-        super().__init__(
-            space, x, y, 0, 0,
-            asset_name, radius, bounce, mass
-        )
+        super().__init__(space, x, y, 0, 0, asset_name, radius, bounce, mass,
+                         add_to_space=False)
 
         self.launched = False
         self.ability_used = False
@@ -376,6 +375,7 @@ class Bird(Ball):
         if velocity is not None:
             self.body.velocity = velocity
 
+        self.add_to_space()
         self.launched = True
         self.body.activate()
 
@@ -398,21 +398,14 @@ class BasicBird(Bird):
     """A bird without a special ability."""
 
     def __init__(self, space, x, y, radius, bounce, mass=1):
-        super().__init__(
-            space, x, y, "basic_bird", radius, bounce, mass
-        )
+        super().__init__(space, x, y, "basic_bird", radius, bounce, mass)
 
 
 class FastBird(Bird):
     """A bird that can increase its velocity after launch."""
 
-    def __init__(
-        self, space, x, y, radius, bounce,
-        speed_multiplier=2, mass=1
-    ):
-        super().__init__(
-            space, x, y, "fast_bird", radius, bounce, mass
-        )
+    def __init__(self, space, x, y, radius, bounce, speed_multiplier=2, mass=1):
+        super().__init__(space, x, y, "fast_bird", radius, bounce, mass)
 
         if speed_multiplier <= 1:
             raise ValueError("Speed multiplier must be greater than 1.")
@@ -444,15 +437,10 @@ class FastBird(Bird):
 class Cat(Ball, Damageable):
     """A destructible circular enemy."""
 
-    def __init__(
-        self, space, x, y, v_x, v_y, radius, health, bounce,
-        resistance=1, points=500, mass=1
-    ):
-        super().__init__(
-            space, x, y, v_x, v_y,
-            "cat", radius, bounce, mass,
-            damaged_asset_name="cat_damaged"
-        )
+    def __init__(self, space, x, y, v_x, v_y, radius, health, bounce,
+                 resistance=1, points=500, mass=1):
+        super().__init__(space, x, y, v_x, v_y, "cat", radius, bounce, mass,
+                         damaged_asset_name="cat_damaged")
 
         Damageable.__init__(self, health, resistance, points)
 
