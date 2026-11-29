@@ -82,6 +82,8 @@ class Object:
             raise ValueError(f"Unknown asset: {name}")
 
         if name not in Object._loaded_assets:
+            # Current (looks in FinalProject/src/assets/)
+            path = Path(__file__).parent.parent / "assets" / assets[name]
             path = Path(__file__).resolve().parent.parent / "assets" / assets[name]
 
             if not path.is_file():
@@ -281,7 +283,7 @@ class Block(Object, Damageable):
 
     SHAPES = {
         "crate": (60, 60),
-        "square": (40, 40),
+        "box": (40, 40),
         "vertical_beam": (25, 120),
         "horizontal_beam": (120, 25)
     }
@@ -437,6 +439,15 @@ class FastBird(Bird):
 class Cat(Ball, Damageable):
     """A destructible circular enemy."""
 
+    def __init__(
+        self, space, x, y, v_x, v_y, radius, health, bounce,
+        resistance=0.5, points=500, mass=1
+    ):
+        super().__init__(
+            space, x, y, v_x, v_y,
+            "cat", radius, bounce, mass,
+            damaged_asset_name="cat_damaged"
+        )
     def __init__(self, space, x, y, v_x, v_y, radius, health, bounce,
                  resistance=1, points=500, mass=1):
         super().__init__(space, x, y, v_x, v_y, "cat", radius, bounce, mass,
