@@ -23,6 +23,9 @@ class Slingshot:
         self.launched = False
         self.in_space = True
 
+        # Remove bird from physics until it is launched
+        self.space.remove(self.bird.body, self.bird.physics_shape)
+        self.in_space = False
         # Load slingshot images
         assets_dir = Path(__file__).resolve().parent.parent / "assets"
 
@@ -100,6 +103,10 @@ class Slingshot:
             self.bird.body.position = self.position
             return
 
+        # Add bird back to physics simulation
+        self.space.add(self.bird.body, self.bird.physics_shape)
+        self.in_space = True
+
         # Calculate launch velocity
         velocity = direction * self.launch_multiplier
 
@@ -113,6 +120,7 @@ class Slingshot:
 
         # Remove bird from physics simulation
         if self.in_space:
+            self.space.remove(self.bird.body, self.bird.physics_shape)
             self.space.remove(
                 self.bird.body,
                 self.bird.physics_shape
