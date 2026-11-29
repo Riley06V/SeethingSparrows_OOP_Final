@@ -3,9 +3,9 @@
 """Unit tests for playing_screen.py."""
 
 __author__ = "Riley Valdez"
-__date__ = "2026/11/25"
+__date__ = "2026/11/28"
 __license__ = "MIT"
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __maintainer__ = "Riley Valdez"
 
 import unittest
@@ -14,7 +14,11 @@ from unittest.mock import MagicMock, patch
 import pygame
 
 from tests.helpers import start_pygame
+from ui.pause_screen import PauseScreen
 from ui.playing_screen import PlayingScreen
+
+RESET_SPOT = (56, 56)   # middle of the HUD reset button
+PAUSE_SPOT = (140, 56)  # middle of the HUD pause button
 
 
 class TestPlayingScreen(unittest.TestCase):
@@ -78,15 +82,46 @@ class TestPlayingScreen(unittest.TestCase):
         self.assertFalse(self.screen.slingshot.launched)
         self.assertFalse(self.screen.finished)
 
-    def test_escape_goes_to_menu(self) -> None:
-        """Esc goes back to the main menu for now."""
+    def click(self, pos: tuple[int, int]) -> None:
+        """Press and let go at the same spot."""
+        self.screen.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=pos, button=1))
+        self.screen.handle_event(pygame.event.Event(pygame.MOUSEBUTTONUP, pos=pos, button=1))
+
+    def test_escape_pauses(self) -> None:
+        """Esc puts the pause card on top of the level."""
         self.screen.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
-        self.game.show_main_menu.assert_called_once()
+        self.game.push.assert_called_once()
+        self.assertIsInstance(self.game.push.call_args.args[0], PauseScreen)
 
     def test_other_key(self) -> None:
         """Other keys don't do anything."""
         self.screen.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_q))
+        self.game.push.assert_not_called()
         self.game.show_main_menu.assert_not_called()
+
+    def test_has_hud(self) -> None:
+        """The screen has the pause + reset buttons."""
+        self.assertEqual(len(self.screen.hud.buttons), 2)
+
+    def test_pause_button(self) -> None:
+        """The HUD pause button pushes the pause card."""
+        self.click(PAUSE_SPOT)
+        self.assertIsInstance(self.game.push.call_args.args[0], PauseScreen)
+
+    def test_reset_button(self) -> None:
+        """The HUD reset button puts the bird back."""
+        self.launch()
+        self.screen.update(0.05)
+        self.click(RESET_SPOT)
+        self.assertFalse(self.screen.slingshot.launched)
+        self.assertEqual(self.screen.slingshot.bird.body.position, PlayingScreen.SLING_POS)
+
+    def test_press_on_hud_doesnt_aim(self) -> None:
+        """Pressing on a HUD button and dragging off doesn't grab the bird."""
+        with patch.object(self.screen.slingshot, "handle_event") as sling:
+            self.screen.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN,
+                                                        pos=PAUSE_SPOT, button=1))
+            sling.assert_not_called()
 
     def test_draw(self) -> None:
         """Drawing the level doesn't crash."""
