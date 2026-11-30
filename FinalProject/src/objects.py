@@ -1,7 +1,8 @@
 """Definitions for all game objects."""
 
-from pathlib import Path
 import math
+from pathlib import Path
+from typing import ClassVar
 
 import pygame
 import pymunk
@@ -11,38 +12,41 @@ class Object:
     """Base class for all game objects."""
 
     # Guarantees each image is loaded only once.
-    _loaded_assets = {}
+    _loaded_assets: ClassVar[dict[str, pygame.Surface]] = {}
 
-    def __init__(self, space, asset_name, mass, moment=1,
-                 damaged_asset_name=None, image_size=None, image_rotation=0):
+    def __init__(self,
+                 space: pymunk.Space,
+                 asset_name: str,
+                 mass: float,
+                 moment: float = 1,
+                 damaged_asset_name: str | None = None,
+                 image_size: tuple[int, int] | None = None,
+                 image_rotation: float = 0) -> None:
 
-        self.mass = mass
-        self.space = space
+        self.mass: float = mass
+        self.space: pymunk.Space = space
 
         # Pymunk setup
-        self.body = pymunk.Body(mass, moment)
-        self.physics_shape = None
+        self.body: pymunk.Body = pymunk.Body(mass, moment)
+        self.physics_shape: pymunk.Shape | None = None
 
         # Initialize image attributes
-        self.base_image = None
-        self.damaged_image = None
-        self.current_image = self.base_image
+        self.base_image: pygame.Surface | None = None
+        self.damaged_image: pygame.Surface | None = None
+        self.current_image: pygame.Surface | None = self.base_image
 
         # Load and prepare images through Object's asset method.
         surface = self.get_asset(asset_name)
-        damaged_surface = (
-            self.get_asset(damaged_asset_name)
-            if damaged_asset_name is not None
-            else None
-        )
+        damaged_surface = (self.get_asset(damaged_asset_name)
+                           if damaged_asset_name is not None else None)
 
         self.set_images(surface, damaged_surface, size=image_size, rotation=image_rotation)
 
         # Initial physics state for resetting
-        self.initial_state = None
+        self.initial_state: dict[str, object] | None = None
 
-    def get_asset(self, name):
-        """Load and return an image for a game object."""
+    def get_asset(self, name: str) -> pygame.Surface:
+        """Return a cached asset surface, loading it the first time it is requested."""
 
         assets = {
             # Birds
@@ -87,7 +91,6 @@ class Object:
 
         if name not in Object._loaded_assets:
             # Current (looks in FinalProject/src/assets/)
-            path = Path(__file__).parent.parent / "assets" / assets[name]
             path = Path(__file__).resolve().parent.parent / "assets" / assets[name]
 
             if not path.is_file():
@@ -98,15 +101,14 @@ class Object:
 
         return Object._loaded_assets[name]
 
-    def set_images(self, surface, damaged_surface=None, size=None, rotation=0):
+    def set_images(self, surface: pygame.Surface,
+                   damaged_surface: pygame.Surface | None = None,
+                   size: tuple[int, int] | None = None, rotation: float = 0) -> None:
         """Set normal and damaged images, optionally rotating and scaling them."""
 
         normal_image = surface.copy()
-        damaged_image = (
-            damaged_surface.copy()
-            if damaged_surface is not None
-            else None
-        )
+        damaged_image = (damaged_surface.copy()
+                         if damaged_surface is not None else None)
 
         if rotation:
             normal_image = pygame.transform.rotate(normal_image, rotation)
@@ -134,11 +136,11 @@ class Object:
             "angular_velocity": self.body.angular_velocity
         }
 
-    def add_to_space(self):
+    def add_to_space(self) -> None:
         """Add the object's body and shape to the physics space."""
         self.space.add(self.body, self.physics_shape)
 
-    def reset(self):
+    def reset(self) -> None:
         """Restore the object's initial physics state."""
 
         if self.initial_state is None:
@@ -159,7 +161,7 @@ class Object:
         # Wake body
         self.body.activate()
 
-    def draw(self, screen):
+    def draw(self, screen: pygame.Surface):
         """Draw the object on the screen."""
 
         if self.current_image is None:
@@ -182,16 +184,22 @@ class Object:
 class Ball(Object):
     """A circular physics object (birds and pigs)."""
 
-    def __init__(self, space, x, y, v_x, v_y, asset_name, radius, bounce, mass=1,
-                 damaged_asset_name=None, add_to_space=True):
+    def __init__(self,
+                 space: pymunk.Space,
+                 x: float, y: float,
+                 v_x: float, v_y: float,
+                 asset_name: str, radius: float,
+                 bounce: float, mass: float = 1,
+                 damaged_asset_name: str | None = None,
+                 add_to_space: bool = True) -> None:
 
         moment = pymunk.moment_for_circle(mass, 0, radius)
         image_size = (int(2 * radius), int(2 * radius))
 
         super().__init__(space, asset_name, mass, moment, damaged_asset_name, image_size)
 
-        self.radius = radius
-        self.bounce = bounce
+        self.radius: float = radius
+        self.bounce: float = bounce
 
         # Circular physics setup
         self.physics_shape = pymunk.Circle(self.body, radius)
@@ -215,21 +223,21 @@ class Damageable:
     damaged_image: pygame.Surface | None
     current_image: pygame.Surface | None
 
-    def __init__(self, health, resistance, points):
-        self.max_health = health
-        self.health = health
-        self.resistance = resistance
-        self.points = points
+    def __init__(self, health: float, resistance: float, points: int) -> None:
+        self.max_health: float = health
+        self.health: float = health
+        self.resistance: float = resistance
+        self.points: int = points
 
         self.update_image()
 
     @property
-    def is_destroyed(self):
+    def is_destroyed(self) -> bool:
         """Return whether the object has been destroyed."""
 
         return self.health <= 0
 
-    def take_damage(self, amount):
+    def take_damage(self, amount: float) -> float:
         """Reduce the object's health and update its image."""
 
         if amount <= 0 or self.is_destroyed:
@@ -241,7 +249,7 @@ class Damageable:
 
         return damage
 
-    def update_image(self):
+    def update_image(self) -> None:
         """Choose an image based on the object's remaining health."""
 
         if self.health <= 0:
@@ -251,7 +259,7 @@ class Damageable:
         else:
             self.current_image = self.base_image
 
-    def reset_damage(self):
+    def reset_damage(self) -> None:
         """Restore health and the normal image."""
 
         self.health = self.max_health
@@ -261,7 +269,7 @@ class Damageable:
 class Block(Object, Damageable):
     """A destructible rectangular block configured by material and shape."""
 
-    MATERIALS = {
+    MATERIALS: ClassVar[dict[str, dict[str, float]]] = {
         "wood": {
             "density": 0.001,
             "resistance": 1,
@@ -285,7 +293,7 @@ class Block(Object, Damageable):
         }
     }
 
-    SHAPES = {
+    SHAPES: ClassVar[dict[str, tuple[int, int]]] = {
         "crate": (60, 60),
         "box": (40, 40),
         "vertical_beam": (25, 120),

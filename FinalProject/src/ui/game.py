@@ -163,6 +163,12 @@ class Game:
             # e.g. 16 ms -> 0.016 s. Physics uses this so speed stays the
             # same even if a frame runs a bit slow.
             dt: float = self.__clock.tick(theme.FPS) / 1000
+<<<<<<< Updated upstream
             self.step(pygame.event.get(), dt)  # everything that happened this frame
             pygame.display.flip()  # show the finished frame on screen
         pygame.quit()  # close the window cleanly
+=======
+            self.step(pygame.event.get(), dt)
+            pygame.display.flip()
+        pygame.quit()
+>>>>>>> Stashed changes

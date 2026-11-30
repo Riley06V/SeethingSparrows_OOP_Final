@@ -97,7 +97,7 @@ class PlayingScreen(Screen):
             pymunk.Segment(static_body, (w, 0), (w, h), 5),  # right
         ]
         for wall in walls:
-            wall.friction = 0.5    # how grippy
+            wall.friction = 0.8    # how grippy
             wall.elasticity = 0.5  # how bouncy
         self.__space.add(static_body, *walls)
 
@@ -192,6 +192,7 @@ class PlayingScreen(Screen):
         """Background, slingshot back, level, slingshot front, particles, HUD + score."""
         surface.blit(self.__background, (0, 0))
         self.__slingshot.draw_back(surface)   # back arm behind the birds
+        self.__slingshot.draw_bands(surface)
         self.__level.draw_level(surface)
         self.__slingshot.draw_front(surface)  # front arm over the bird, so it sits in the fork
         self.__particles.draw(surface)

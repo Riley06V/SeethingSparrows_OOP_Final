@@ -135,3 +135,25 @@ class Slingshot:
         image_rect.midbottom = (round(self.position.x), self.ground_y)
 
         screen.blit(self.front_image, image_rect.topleft)
+
+    def draw_bands(self, screen: pygame.Surface) -> None:
+        """Draw the slingshot bands."""
+
+        left_anchor = self.position + (-55, -45)
+        right_anchor = self.position + (55, -45)
+
+        band_color = (70, 40, 20)
+        band_width = 8
+
+        if not self.launched:
+            # Connect both bands to the bird before launch.
+            bird_position = self.bird.body.position
+
+            pygame.draw.line(screen, band_color, left_anchor, bird_position, band_width)
+            pygame.draw.line(screen, band_color, right_anchor, bird_position, band_width)
+        else:
+            # Return the bands to their resting position.
+            resting_point = self.position + (0, 0)
+
+            pygame.draw.line(screen, band_color, left_anchor, resting_point, band_width)
+            pygame.draw.line(screen, band_color, right_anchor, resting_point, band_width)
