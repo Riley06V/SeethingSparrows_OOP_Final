@@ -5,7 +5,7 @@
 __author__ = "Riley Valdez"
 __date__ = "2026/11/29"
 __license__ = "MIT"
-__version__ = "0.4.0"
+__version__ = "0.6.0"
 __maintainer__ = "Riley Valdez"
 
 import unittest
@@ -102,6 +102,7 @@ class TestPlayingScreen(unittest.TestCase):
         self.assertIsInstance(card, LevelClearedScreen)
         self.assertEqual(card.stars, 3)
         self.assertTrue(self.screen.finished)
+        self.game.record_stars.assert_called_once_with(1, 3)  # for level select
 
     def test_failed_on_last_bird(self) -> None:
         """Last bird stops and a cat is still there: failed card."""
@@ -110,6 +111,7 @@ class TestPlayingScreen(unittest.TestCase):
         self.bird_stops(cats_dead=False)
         self.assertIsInstance(self.game.push.call_args.args[0], LevelFailedScreen)
         self.assertTrue(self.screen.finished)
+        self.game.record_stars.assert_not_called()  # no stars for failing
 
     def test_card_only_once(self) -> None:
         """After the card goes up, more updates don't push another one."""
@@ -141,6 +143,46 @@ class TestPlayingScreen(unittest.TestCase):
         self.screen.update(0.016)
         self.screen.restart()
         self.assertEqual(self.screen.score_board.score, 0)
+
+    def test_click_mid_flight_uses_ability(self) -> None:
+        """Clicking while the bird flies uses its ability."""
+        self.launch()
+        with patch.object(self.screen.slingshot.bird, "use_ability") as ability:
+            self.click((900, 400))
+            ability.assert_called_once()
+
+    def test_no_ability_before_launch(self) -> None:
+        """Clicking before the launch doesn't use the ability."""
+        with patch.object(self.screen.slingshot.bird, "use_ability") as ability:
+            self.click((900, 400))
+            ability.assert_not_called()
+
+    def test_no_ability_after_level_ends(self) -> None:
+        """Once a card is up, clicks don't trigger abilities."""
+        self.bird_stops(cats_dead=True)
+        with patch.object(self.screen.slingshot.bird, "use_ability") as ability:
+            self.click((900, 400))
+            ability.assert_not_called()
+
+    def test_hud_click_mid_flight_is_not_ability(self) -> None:
+        """Clicking pause while the bird flies pauses, it doesn't boost."""
+        self.launch()
+        with patch.object(self.screen.slingshot.bird, "use_ability") as ability:
+            self.click(PAUSE_SPOT)
+            ability.assert_not_called()
+
+    def test_fast_bird_really_speeds_up(self) -> None:
+        """Level 2: after bird 1, a click mid-flight doubles the fast bird's speed."""
+        self.screen = PlayingScreen(self.game, 2)
+        self.bird_stops(cats_dead=False)            # bird 1 done, the fast bird loads
+        fast = self.screen.slingshot.bird
+        self.assertEqual(type(fast).__name__, "FastBird")
+        self.launch()
+        before = fast.body.velocity.length
+        self.click((900, 400))
+        self.assertAlmostEqual(fast.body.velocity.length, before * 2)
+        self.click((900, 400))                      # only works once per bird
+        self.assertAlmostEqual(fast.body.velocity.length, before * 2)
 
     def test_particles_subscribed(self) -> None:
         """The particles are listening to the damage watcher."""
