@@ -148,6 +148,16 @@ class PlayingScreen(Screen):
             return  # pressing on a HUD button shouldn't grab the bird
         self.__slingshot.handle_event(event)
 
+        if self.__is_ability_click(event):
+            self.__slingshot.bird.use_ability()  # fast bird speeds up, basic bird does nothing 
+            return
+        self.__slingshot.handle_event(event)
+
+    def __is_ability_click(self, event: pygame.event.Event) -> bool:
+        """A left click while the bird is flying (and the level isn't over)."""
+        return (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+                and self.__slingshot.launched and not self.__finished)
+
     @property
     def birds_left(self) -> int:
         """Birds still waiting in line after the one on the slingshot."""
