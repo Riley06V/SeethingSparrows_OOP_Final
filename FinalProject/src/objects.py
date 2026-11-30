@@ -47,11 +47,15 @@ class Object:
         assets = {
             # Birds
             "basic_bird": "LeaderBird.png",
-            "fast_bird": "FastBird.png",  # FIXME: replace with fast bird image
+            "fast_bird": "FastBird.png",
 
             # Cats
-            "cat": "MediumCat.png",
-            "cat_damaged": "Damaged_MediumCat.png",
+            "small_cat": "SmallCat.png",
+            "small_cat_damaged": "Damaged_SmallCat.png",
+            "medium_cat": "MediumCat.png",
+            "medium_cat_damaged": "Damaged_MediumCat.png",
+            "large_cat": "LargeCat.png",
+            "large_cat_damaged": "Damaged_LargeCat.png",
 
             # Wood blocks
             "wood_crate": "Wood_Crate.png",
@@ -440,9 +444,15 @@ class Cat(Ball, Damageable):
     """A destructible circular enemy."""
 
     def __init__(self, space, x, y, v_x, v_y, radius, health, bounce,
-                 resistance=1, points=500, mass=1):
-        super().__init__(space, x, y, v_x, v_y, "cat", radius, bounce, mass,
-                         damaged_asset_name="cat_damaged")
+                 size="medium", resistance=1, points=500, mass=1):
+        if size in ["small", "medium", "large"]:
+            asset_name = f"{size}_cat"
+            damaged_asset_name = f"{size}_cat_damaged"
+        else:  # default is medium
+            asset_name = "medium_cat"
+            damaged_asset_name = "medium_cat_damaged"
+        super().__init__(space, x, y, v_x, v_y, asset_name, radius, bounce, mass,
+                         damaged_asset_name)
 
         Damageable.__init__(self, health, resistance, points)
 
