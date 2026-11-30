@@ -7,7 +7,7 @@ from __future__ import annotations
 __author__ = "Riley Valdez"
 __date__ = "2026/11/29"
 __license__ = "MIT"
-__version__ = "0.4.0"
+__version__ = "0.6.0"
 __maintainer__ = "Riley Valdez"
 
 from typing import TYPE_CHECKING
@@ -135,7 +135,7 @@ class PlayingScreen(Screen):
         self.__finished = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
-        """R restarts, Esc pauses, HUD buttons first, then the slingshot."""
+        """R restarts, Esc pauses, HUD buttons first, then ability clicks, then the slingshot."""
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_r:
                 self.restart()
@@ -146,7 +146,15 @@ class PlayingScreen(Screen):
             return  # a HUD button got clicked, don't also aim the slingshot
         if event.type == pygame.MOUSEBUTTONDOWN and self.__hud.covers(event.pos):
             return  # pressing on a HUD button shouldn't grab the bird
+        if self.__is_ability_click(event):
+            self.__slingshot.bird.use_ability()  # fast bird speeds up, basic bird does nothing
+            return
         self.__slingshot.handle_event(event)
+
+    def __is_ability_click(self, event: pygame.event.Event) -> bool:
+        """A left click while the bird is flying (and the level isn't over)."""
+        return (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+                and self.__slingshot.launched and not self.__finished)
 
     @property
     def birds_left(self) -> int:
@@ -182,8 +190,9 @@ class PlayingScreen(Screen):
         self.__finished = True
         if cleared:
             has_next = self.__level_number + 1 in Factory.LEVELS
-            card = LevelClearedScreen(self.game, self, int(self.__level.score),
-                                      stars_for(self.birds_left), has_next)
+            stars = stars_for(self.birds_left)
+            self.game.record_stars(self.__level_number, stars)  # for the level select screen
+            card = LevelClearedScreen(self.game, self, int(self.__level.score), stars, has_next)
             self.game.push(card)
         else:
             self.game.push(LevelFailedScreen(self.game, self))
