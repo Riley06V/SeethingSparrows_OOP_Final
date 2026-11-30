@@ -25,13 +25,13 @@ class MainMenuScreen(Screen):
     # Background class draws the placeholder sky instead.
     BACKGROUND_FILE: str = "menu.png"
 
-    def __init__(self, game: Game, level_select_ready: bool = False) -> None:
+    def __init__(self, game: Game, level_select_ready: bool = True) -> None:
         """Build the title and buttons.
 
         Args:
             game: the Game manager.
-            level_select_ready: until level select exists, its button is
-                shown grayed out as 'coming soon'.
+            level_select_ready: False shows the button grayed out as
+                'coming soon' (it's ready now, so True by default).
         """
         super().__init__(game)  # Screen stores the game for us (self.game)
         self.__background = Background(
@@ -81,7 +81,8 @@ class MainMenuScreen(Screen):
         self.game.start_level(1)  # the Game swaps this menu for the level
 
     def open_level_select(self) -> None:
-        """Placeholder until the level select screen exists."""
+        """Go to the level select screen."""
+        self.game.show_level_select()
 
     def quit(self) -> None:
         """Close the game."""
