@@ -1,4 +1,8 @@
 """Handles slingshot dragging and launching."""
+
+__author__ = "Mikel Kratzer"
+__date__ = "2026/12/01"
+
 from pathlib import Path
 import math
 
