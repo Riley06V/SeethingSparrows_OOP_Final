@@ -1,5 +1,4 @@
 """Definitions for all game objects."""
-
 import math
 from pathlib import Path
 from typing import ClassVar
@@ -35,7 +34,7 @@ class Object:
         self.damaged_image: pygame.Surface | None = None
         self.current_image: pygame.Surface | None = self.base_image
 
-        # Load and prepare images through Object's asset method.
+        # Load and prepare images
         surface = self.get_asset(asset_name)
         damaged_surface = (self.get_asset(damaged_asset_name)
                            if damaged_asset_name is not None else None)
@@ -90,31 +89,33 @@ class Object:
             raise ValueError(f"Unknown asset: {name}")
 
         if name not in Object._loaded_assets:
-            # Current (looks in FinalProject/src/assets/)
+            # looks in FinalProject/src/assets/
             path = Path(__file__).resolve().parent.parent / "assets" / assets[name]
-
             if not path.is_file():
                 raise FileNotFoundError(f"Asset not found: {path}")
 
-            # convert_alpha requires the Pygame display to be initialized.
+            # convert_alpha requires the Pygame display to be initialized
             Object._loaded_assets[name] = pygame.image.load(str(path)).convert_alpha()
 
         return Object._loaded_assets[name]
 
     def set_images(self, surface: pygame.Surface,
                    damaged_surface: pygame.Surface | None = None,
-                   size: tuple[int, int] | None = None, rotation: float = 0) -> None:
+                   size: tuple[int, int] | None = None,
+                   rotation: float = 0) -> None:
         """Set normal and damaged images, optionally rotating and scaling them."""
 
         normal_image = surface.copy()
         damaged_image = (damaged_surface.copy()
                          if damaged_surface is not None else None)
 
+        # case when object rotates the image (vertical_beam)
         if rotation:
             normal_image = pygame.transform.rotate(normal_image, rotation)
             if damaged_image is not None:
                 damaged_image = pygame.transform.rotate(damaged_image, rotation)
 
+        # sizes image to fit the shape
         if size is not None:
             size = (int(size[0]), int(size[1]))
             normal_image = pygame.transform.scale(normal_image, size)
@@ -126,7 +127,7 @@ class Object:
         self.damaged_image = damaged_image
         self.current_image = self.base_image
 
-    def get_initial_state(self):
+    def get_initial_state(self) -> None:
         """Save the initial physics state for resetting."""
 
         self.initial_state = {
@@ -138,6 +139,7 @@ class Object:
 
     def add_to_space(self) -> None:
         """Add the object's body and shape to the physics space."""
+
         self.space.add(self.body, self.physics_shape)
 
     def reset(self) -> None:
@@ -161,7 +163,7 @@ class Object:
         # Wake body
         self.body.activate()
 
-    def draw(self, screen: pygame.Surface):
+    def draw(self, screen: pygame.Surface) -> None:
         """Draw the object on the screen."""
 
         if self.current_image is None:
@@ -188,8 +190,10 @@ class Ball(Object):
                  space: pymunk.Space,
                  x: float, y: float,
                  v_x: float, v_y: float,
-                 asset_name: str, radius: float,
-                 bounce: float, mass: float = 1,
+                 asset_name: str,
+                 radius: float,
+                 bounce: float,
+                 mass: float = 1,
                  damaged_asset_name: str | None = None,
                  add_to_space: bool = True) -> None:
 
@@ -224,6 +228,7 @@ class Damageable:
     current_image: pygame.Surface | None
 
     def __init__(self, health: float, resistance: float, points: int) -> None:
+
         self.max_health: float = health
         self.health: float = health
         self.resistance: float = resistance
@@ -269,6 +274,7 @@ class Damageable:
 class Block(Object, Damageable):
     """A destructible rectangular block configured by material and shape."""
 
+    # all materials and their attributes
     MATERIALS: ClassVar[dict[str, dict[str, float]]] = {
         "wood": {
             "density": 0.001,
@@ -293,6 +299,7 @@ class Block(Object, Damageable):
         }
     }
 
+    # all shapes and their sizes
     SHAPES: ClassVar[dict[str, tuple[int, int]]] = {
         "crate": (60, 60),
         "box": (40, 40),
@@ -300,12 +307,18 @@ class Block(Object, Damageable):
         "horizontal_beam": (120, 25)
     }
 
-    def __init__(self, space, x, y, v_x, v_y, material, shape, points=100):
-        self.material = material.lower()
-        self.shape = shape.lower()
+    def __init__(self,
+                 space: pymunk.Space,
+                 x: float, y: float,
+                 v_x: float, v_y: float,
+                 material: str, shape: str,
+                 points: int = 100) -> None:
+
+        self.material: str = material.lower()
+        self.shape: str = shape.lower()
 
         material_properties = self.choose_material(self.material)
-        self.dimensions = self.choose_shape(self.shape)
+        self.dimensions: tuple[int, int] = self.choose_shape(self.shape)
         self.width, self.height = self.dimensions
 
         # Determine the appropriate normal and damaged asset names.
@@ -329,9 +342,7 @@ class Block(Object, Damageable):
                          image_size=self.dimensions, image_rotation=image_rotation)
 
         # Rectangular physics setup
-        self.physics_shape = pymunk.Poly.create_box(
-            self.body, self.dimensions
-        )
+        self.physics_shape = pymunk.Poly.create_box(self.body, self.dimensions)
         self.physics_shape.elasticity = material_properties["elasticity"]
         self.physics_shape.friction = material_properties["friction"]
 
@@ -347,7 +358,7 @@ class Block(Object, Damageable):
         self.add_to_space()
         self.get_initial_state()
 
-    def choose_material(self, material):
+    def choose_material(self, material: str) -> dict[str, float]:
         """Return the properties associated with a material."""
 
         if material not in self.MATERIALS:
@@ -355,7 +366,7 @@ class Block(Object, Damageable):
 
         return self.MATERIALS[material]
 
-    def choose_shape(self, shape):
+    def choose_shape(self, shape: str) -> tuple[int, int]:
         """Return the dimensions associated with a block shape."""
 
         if shape not in self.SHAPES:
@@ -363,7 +374,7 @@ class Block(Object, Damageable):
 
         return self.SHAPES[shape]
 
-    def reset(self):
+    def reset(self) -> None:
         """Restore the block's initial physics state and health."""
 
         super().reset()
@@ -373,14 +384,21 @@ class Block(Object, Damageable):
 class Bird(Ball):
     """Base class for birds and their abilities."""
 
-    def __init__(self, space, x, y, asset_name, radius, bounce, mass=1):
+    def __init__(self,
+                 space: pymunk.Space,
+                 x: float, y: float,
+                 asset_name: str,
+                 radius: float,
+                 bounce: float,
+                 mass: float = 1) -> None:
+
         super().__init__(space, x, y, 0, 0, asset_name, radius, bounce, mass,
                          add_to_space=False)
 
-        self.launched = False
-        self.ability_used = False
+        self.launched: bool = False
+        self.ability_used: bool = False
 
-    def launch(self, velocity=None):
+    def launch(self, velocity: tuple[float, float] | None = None) -> bool:
         """Mark the bird as launched and optionally set its velocity."""
 
         if self.launched:
@@ -395,12 +413,12 @@ class Bird(Ball):
 
         return True
 
-    def use_ability(self):
+    def use_ability(self) -> bool:
         """Use the bird's special ability, if it has one."""
 
         return False
 
-    def reset(self):
+    def reset(self) -> None:
         """Restore the bird and its ability state."""
 
         super().reset()
@@ -411,22 +429,32 @@ class Bird(Ball):
 class BasicBird(Bird):
     """A bird without a special ability."""
 
-    def __init__(self, space, x, y, radius, bounce, mass=1):
+    def __init__(self,
+                 space: pymunk.Space,
+                 x: float, y: float,
+                 radius: float,
+                 bounce: float,
+                 mass: float = 1) -> None:
+
         super().__init__(space, x, y, "basic_bird", radius, bounce, mass)
 
 
 class FastBird(Bird):
     """A bird that can increase its velocity after launch."""
 
-    def __init__(self, space, x, y, radius, bounce, speed_multiplier=2, mass=1):
+    def __init__(self,
+                 space: pymunk.Space,
+                 x: float, y: float,
+                 radius: float,
+                 bounce: float,
+                 speed_multiplier: float = 2,
+                 mass: float = 1):
+
         super().__init__(space, x, y, "fast_bird", radius, bounce, mass)
 
-        if speed_multiplier <= 1:
-            raise ValueError("Speed multiplier must be greater than 1.")
+        self.speed_multiplier: float = speed_multiplier
 
-        self.speed_multiplier = speed_multiplier
-
-    def use_ability(self):
+    def use_ability(self) -> bool:
         """Multiply the bird's velocity once after launch."""
 
         if not self.launched or self.ability_used:
@@ -451,8 +479,18 @@ class FastBird(Bird):
 class Cat(Ball, Damageable):
     """A destructible circular enemy."""
 
-    def __init__(self, space, x, y, v_x, v_y, radius, health, bounce,
-                 size="medium", resistance=1, points=500, mass=1):
+    def __init__(self,
+                 space: pymunk.Space,
+                 x: float, y: float,
+                 v_x: float, v_y: float,
+                 radius: float,
+                 health: float,
+                 bounce: float,
+                 size: str = "medium",
+                 resistance: float = 1,
+                 points: int = 500,
+                 mass: float = 1) -> None:
+
         if size in ["small", "medium", "large"]:
             asset_name = f"{size}_cat"
             damaged_asset_name = f"{size}_cat_damaged"
@@ -464,7 +502,7 @@ class Cat(Ball, Damageable):
 
         Damageable.__init__(self, health, resistance, points)
 
-    def reset(self):
+    def reset(self) -> None:
         """Restore the cat's initial physics state and health."""
 
         super().reset()
