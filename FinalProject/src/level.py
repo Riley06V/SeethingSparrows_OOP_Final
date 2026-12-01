@@ -8,12 +8,12 @@ class Level:
     IMPACT_THRESHOLD = 800.0   # Ignore gentle resting contact
     DAMAGE_SCALE = 0.05        # Tune this up/down to adjust lethality
 
-    def __init__(self, space, object_list, score, bird_q, pig_list) -> None:
+    def __init__(self, space, object_list, score, bird_q, cat_list) -> None:
         self.bird_index = 0
         self.objects = object_list
         self.score = score
         self.birds = bird_q
-        self.pigs = pig_list
+        self.cats = cat_list
         self.space = space
         self.shape_to_obj = {}
         self.space.on_collision(post_solve=self._handle_collision)
@@ -28,11 +28,11 @@ class Level:
 
         self.birds.append(bird)
         
-    def add_cat(self, pig:Ball) -> None:
+    def add_cat(self, cat:Cat) -> None:
         """ adds cat to level
         """
-        self.pigs.append(pig)
-        self.shape_to_obj[pig.physics_shape] = pig
+        self.cats.append(cat)
+        self.shape_to_obj[cat.physics_shape] = cat
 
     def current_bird(self) -> Bird :
         if self.bird_index < len(self.birds):
@@ -71,7 +71,7 @@ class Level:
 
     def all_cats_dead(self) -> bool:
 
-        return all(pig.body not in self.space.bodies for pig in self.pigs)
+        return all(cat.body not in self.space.bodies for cat in self.cats)
 
 
     def check_loss(self, space, bool) -> None:
@@ -95,10 +95,10 @@ class Level:
             if obj.body not in self.space.bodies:
                 self.space.add(obj.body, obj.physics_shape)
 
-        for pig in self.pigs:
-            pig.reset()
-            if pig.body not in self.space.bodies:
-                self.space.add(pig.body, pig.physics_shape)
+        for cat in self.cats:
+            cat.reset()
+            if cat.body not in self.space.bodies:
+                self.space.add(cat.body, cat.physics_shape)
 
         for bird in self.birds:
             bird.reset()
@@ -111,5 +111,5 @@ class Level:
             obj.draw(screen)
         for bird in self.birds:
             bird.draw(screen)
-        for pig in self.pigs:
-            pig.draw(screen)
+        for cat in self.cats:
+            cat.draw(screen)

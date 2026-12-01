@@ -37,7 +37,7 @@ LEVEL_1 = {
         {"x": 700, "y": 330, "material": "wood", "shape": "crate"},
         {"x": 700, "y": 270, "material": "wood", "shape": "crate"},
     ],
-    "pigs": [
+    "cats": [
         {"x": 600, "y": 400, "radius": 20, "health": 20, "bounce": 0.1},
     ],
     "birds": [
@@ -65,7 +65,7 @@ LEVEL_2 = {
         {"x": 580, "y": 490, "material": "stone", "shape": "box"},
         {"x": 660, "y": 490, "material": "stone", "shape": "box"},
     ],
-    "pigs": [
+    "cats": [
         {"x": 620, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
         {"x": 620, "y": 490, "radius": 20, "health": 25, "bounce": 0.1},
     ],
@@ -93,7 +93,7 @@ LEVEL_3 = {
         # Fragile glass roof
         {"x": 680, "y": 585, "material": "glass", "shape": "horizontal_beam"},
     ],
-    "pigs": [
+    "cats": [
         {"x": 680, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
         {"x": 820, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
     ],
@@ -128,7 +128,7 @@ LEVEL_4 = {
         {"x": 760, "y": 510, "material": "stone", "shape": "crate"},
         {"x": 760, "y": 450, "material": "stone", "shape": "crate"},
     ],
-    "pigs": [
+    "cats": [
         {"x": 565, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
         {"x": 695, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
         {"x": 825, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
@@ -160,7 +160,7 @@ LEVEL_5 = {
         {"x": 920, "y": 570, "material": "glass", "shape": "crate"},
         {"x": 860, "y": 525, "material": "stone", "shape": "horizontal_beam"},
     ],
-    "pigs": [
+    "cats": [
         {"x": 580, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
         {"x": 860, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
         {"x": 860, "y": 490, "radius": 20, "health": 50, "bounce": 0.1},
@@ -197,10 +197,41 @@ LEVEL_6 = {
         {"x": 680, "y": 690, "material": "wood", "shape": "crate"},
         {"x": 680, "y": 465, "material": "wood", "shape": "horizontal_beam"},
     ],
-    "pigs": [
+    "cats": [
         {"x": 560, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
         {"x": 800, "y": 700, "radius": 20, "health": 25, "bounce": 0.1},
         {"x": 680, "y": 640, "radius": 25, "health": 50, "bounce": 0.1},
+    ],
+    "birds": [
+        "fast",
+        "basic",
+        "fast",
+        "basic",
+    ],
+}
+LEVEL_7 = {
+    "blocks": [
+        # Front gate (centered at x = 545)
+        {"x": 500, "y": 660, "material": "stone", "shape": "vertical_beam"},
+        {"x": 590, "y": 660, "material": "wood", "shape": "vertical_beam"},
+        {"x": 545, "y": 587, "material": "wood", "shape": "horizontal_beam"},
+        {"x": 545, "y": 555, "material": "stone", "shape": "box"},
+
+        # Main tower - Floor 1 (centered at x = 720, glass stilts)
+        {"x": 675, "y": 660, "material": "glass", "shape": "vertical_beam"},
+        {"x": 765, "y": 660, "material": "glass", "shape": "vertical_beam"},
+        {"x": 720, "y": 587, "material": "wood", "shape": "horizontal_beam"},
+
+        # Main tower - Floor 2 (centered at x = 720, wood stilts + stone roof)
+        {"x": 675, "y": 515, "material": "wood", "shape": "vertical_beam"},
+        {"x": 765, "y": 515, "material": "wood", "shape": "vertical_beam"},
+        {"x": 720, "y": 442, "material": "stone", "shape": "horizontal_beam"},
+    ],
+    "cats": [
+        {"x": 545, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 720, "y": 700, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 720, "y": 555, "radius": 20, "health": 50, "bounce": 0.1},
+        {"x": 720, "y": 410, "radius": 20, "health": 50, "bounce": 0.1},
     ],
     "birds": [
         "fast",
@@ -218,7 +249,8 @@ class Factory:
         3: LEVEL_3,
         4: LEVEL_4,
         5: LEVEL_5,
-        6: LEVEL_6
+        6: LEVEL_6,
+        7: LEVEL_7
 
     }
     
@@ -235,9 +267,9 @@ class Factory:
         for b in blueprint["blocks"]:
             block = Block(space, b["x"], b["y"], 0, 0, b["material"], b["shape"])
             level.add_block(block)
-        for p in blueprint["pigs"]:
+        for c in blueprint["cats"]:
             cat = Cat(
-                space, p["x"], p["y"], 0, 0, p["radius"], p["health"], p.get("bounce", 0.1))
+                space, c["x"], c["y"], 0, 0, c["radius"], c["health"], c.get("bounce", 0.1))
             level.add_cat(cat)
         for i, bird_type in enumerate(blueprint["birds"]):
             # Put the first bird at (150, 500) and line up extra birds behind it
