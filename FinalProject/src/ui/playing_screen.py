@@ -35,7 +35,7 @@ class PlayingScreen(Screen):
 
     GRAVITY: tuple[float, float] = (0.0, 980.0)  # +y is down on screen, so this pulls down
     SLING_POS: tuple[int, int] = (150, 500)       # where the slingshot holds the bird
-    MAX_FLIGHT: float = 10.0  # a bird that still hasn't stopped after this long counts as done
+    MAX_FLIGHT: float = 5.0  # a bird that still hasn't stopped after this long counts as done
 
     def __init__(self, game: Game, level: int = 1) -> None:
         """Build the physics world and ask the Factory for the level."""
