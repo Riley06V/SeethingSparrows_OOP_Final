@@ -1,4 +1,8 @@
 """Definitions for all game objects."""
+
+__author__ = "Mikel Kratzer"
+__date__ = "2026/12/01"
+
 import math
 from pathlib import Path
 from typing import ClassVar
