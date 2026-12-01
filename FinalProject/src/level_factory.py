@@ -38,7 +38,7 @@ LEVEL_1 = {
         {"x": 700, "y": 270, "material": "wood", "shape": "crate"},
     ],
     "pigs": [
-        {"x": 600, "y": 400, "radius": 20, "health": 25, "bounce": 0.1},
+        {"x": 600, "y": 400, "radius": 20, "health": 20, "bounce": 0.1},
     ],
     "birds": [
         "basic",
@@ -238,11 +238,11 @@ class Factory:
         for p in blueprint["pigs"]:
             cat = Cat(
                 space, p["x"], p["y"], 0, 0, p["radius"], p["health"], p.get("bounce", 0.1))
-            level.add_pig(cat)
+            level.add_cat(cat)
         for i, bird_type in enumerate(blueprint["birds"]):
             # Put the first bird at (150, 500) and line up extra birds behind it
-            x = 150 - (i * 50)
-            y = 500
+            x = 155 - (i * 45)
+            y = 700
 
             if bird_type == "basic":
                 bird = BasicBird(space, x, y, radius=20, bounce=0.5, mass= 10)

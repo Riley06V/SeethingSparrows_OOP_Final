@@ -9,9 +9,6 @@ class Level:
     DAMAGE_SCALE = 0.05        # Tune this up/down to adjust lethality
 
     def __init__(self, space, object_list, score, bird_q, pig_list) -> None:
-        # self.objects = object_list
-        # self.score = score
-        # self.birds = bird_q
         self.bird_index = 0
         self.objects = object_list
         self.score = score
@@ -23,13 +20,17 @@ class Level:
         
     
     def add_block(self,block:Block) -> None:
+
         self.objects.append(block)
         self.shape_to_obj[block.physics_shape] = block
 
     def add_bird(self,bird:Ball) -> None:
+
         self.birds.append(bird)
         
-    def add_pig(self, pig:Ball) -> None:
+    def add_cat(self, pig:Ball) -> None:
+        """ adds cat to level
+        """
         self.pigs.append(pig)
         self.shape_to_obj[pig.physics_shape] = pig
 
@@ -62,7 +63,6 @@ class Level:
 
                 if obj.is_destroyed:
                     self.score += obj.points
-                    print(self.score)
                     space.add_post_step_callback(self._remove_object, obj)
 
     def _remove_object(self, space, obj) -> None:
@@ -70,14 +70,9 @@ class Level:
             space.remove(obj.body, obj.physics_shape)
 
     def all_cats_dead(self) -> bool:
+
         return all(pig.body not in self.space.bodies for pig in self.pigs)
 
-    
-    def level_score(self):
-        
-        pass
-
-    
 
     def check_loss(self, space, bool) -> None:
         if bool == True:
