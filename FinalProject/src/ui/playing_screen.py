@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 __author__ = "Riley Valdez"
-__date__ = "2026/11/29"
+__date__ = "2026/11/30"
 __license__ = "MIT"
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 __maintainer__ = "Riley Valdez"
 
 from typing import TYPE_CHECKING
@@ -16,6 +16,7 @@ import pygame
 import pymunk
 
 from ui import theme
+from ui.bird_poof import poof
 from ui.end_screens import LevelClearedScreen, LevelFailedScreen, stars_for
 from ui.hud import Hud, ScoreBoard
 from ui.particles import DamageWatcher, ParticleSystem
@@ -34,6 +35,7 @@ class PlayingScreen(Screen):
 
     GRAVITY: tuple[float, float] = (0.0, 980.0)  # +y is down on screen, so this pulls down
     SLING_POS: tuple[int, int] = (150, 500)       # where the slingshot holds the bird
+    MAX_FLIGHT: float = 10.0  # a bird that still hasn't stopped after this long counts as done
 
     def __init__(self, game: Game, level: int = 1) -> None:
         """Build the physics world and ask the Factory for the level."""
@@ -58,8 +60,9 @@ class PlayingScreen(Screen):
         self.__score_board = ScoreBoard()           # score, top-right
         # watcher notices when blocks/cats lose health, particles subscribe to it
         self.__particles = ParticleSystem()
-        self.__damage = DamageWatcher(self.__level.objects + self.__level.pigs)
+        self.__damage = DamageWatcher(self.__level.objects + self.__level.cats)
         self.__damage.subscribe(self.__particles.on_damage)
+        self.__flight_time: float = 0.0  # seconds since the current bird was launched
 
     @property
     def level_number(self) -> int:
@@ -132,6 +135,7 @@ class PlayingScreen(Screen):
         self.__score_board.set_score(self.__level.score)  # back to 0
         self.__particles.clear()
         self.__damage.reset()  # everything is back to full health, don't count that as damage
+        self.__flight_time = 0.0
         self.__finished = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
@@ -169,8 +173,10 @@ class PlayingScreen(Screen):
         self.__particles.update(dt)
         if self.__finished or not self.__slingshot.launched:
             return  # still aiming, or a card is already up
-        if not self.__slingshot.bird.body.is_sleeping:
+        self.__flight_time += dt
+        if not self.__bird_done():
             return  # bird is still moving
+        self.__retire_bird()
         if self.__level.all_cats_dead():
             self.__end(cleared=True)
         elif self.birds_left > 0:
@@ -178,12 +184,23 @@ class PlayingScreen(Screen):
         else:
             self.__end(cleared=False)
 
+    def __bird_done(self) -> bool:
+        """The bird stopped, or it's been rolling around too long."""
+        return (self.__slingshot.bird.body.is_sleeping
+                or self.__flight_time >= self.MAX_FLIGHT)
+
+    def __retire_bird(self) -> None:
+        """Poof the used bird so it doesn't stay lying around the level."""
+        poof(self.__slingshot.bird, self.__space, self.__particles)
+        self.__slingshot.in_space = False  # tell the slingshot it isn't in the space anymore
+
     def __load_next_bird(self) -> None:
         """Put the next bird in line on the slingshot."""
         # I move the index myself instead of calling get_next_bird(), so running
         # out of birds shows my card instead of closing the window
         self.__level.bird_index += 1
         self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
+        self.__flight_time = 0.0
 
     def __end(self, cleared: bool) -> None:
         """Level over: put the cleared or failed card on top."""
@@ -202,6 +219,7 @@ class PlayingScreen(Screen):
         surface.blit(self.__background, (0, 0))
         self.__slingshot.draw_back(surface)   # back arm behind the birds
         self.__slingshot.draw_bands(surface)
+        self.__slingshot.draw_trajectory(surface)  # Mikel's aiming dots, behind the level
         self.__level.draw_level(surface)
         self.__slingshot.draw_front(surface)  # front arm over the bird, so it sits in the fork
         self.__particles.draw(surface)
