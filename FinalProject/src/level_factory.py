@@ -1,10 +1,6 @@
 # import assets
-from typing import Any
 from level import Level
-from objects import Object,Ball,Block, Bird, Cat, BasicBird, FastBird
-from slingshot import Slingshot
-import pygame
-import os
+from objects import Block, Cat, BasicBird, FastBird
 
 """level numbern is the parameter
 
@@ -241,6 +237,7 @@ LEVEL_7 = {
     ],
 }
 
+
 class Factory:
 
     LEVELS = {
@@ -253,16 +250,16 @@ class Factory:
         7: LEVEL_7
 
     }
-    
+
     """level parameters are self, object_list, score, bird_q, pig_list"""
 
     def create_level(self, space, number) -> Level:
         # number = input("enter level number")
-        
+
         if number not in self.LEVELS:
             raise ValueError(f"level number {number} does not exist")
         blueprint = self.LEVELS[number]
-        level = Level(space,[],0,[],[])
+        level = Level(space, [], 0, [], [])
 
         for b in blueprint["blocks"]:
             block = Block(space, b["x"], b["y"], 0, 0, b["material"], b["shape"])
@@ -277,15 +274,12 @@ class Factory:
             y = 700
 
             if bird_type == "basic":
-                bird = BasicBird(space, x, y, radius=20, bounce=0.5, mass= 10)
+                bird = BasicBird(space, x, y, radius=20, bounce=0.5, mass=10)
             elif bird_type == "fast":
-                bird = FastBird(space, x, y, radius=20, bounce=0.5,mass = 8)
+                bird = FastBird(space, x, y, radius=20, bounce=0.5, mass=8)
             else:
                 raise ValueError(f"Unknown bird type: {bird_type}")
 
             level.add_bird(bird)
 
         return level
-           
-
-    

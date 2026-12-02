@@ -1,53 +1,102 @@
-from objects import Object,Ball,Block, Damageable, Cat, Bird
+from objects import Object, Block, Damageable, Cat, Bird
 from slingshot import Slingshot
+import typing
+import pymunk
 import pygame
-import sys
+
 
 class Level:
 
     IMPACT_THRESHOLD = 800.0   # Ignore gentle resting contact
     DAMAGE_SCALE = 0.05        # Tune this up/down to adjust lethality
 
-    def __init__(self, space, object_list, score, bird_q, cat_list) -> None:
+    def __init__(self, space: pymunk.Space, object_list: list[Block], score: int, bird_q:
+                 list[Bird], cat_list: list[Cat], slingshot: Slingshot) -> None:
+        SLING_POS: tuple[int, int] = (150, 500)
+        MAX_FLIGHT: float = 5.0
+        self.flight_time: float = 0.0
+        self.maxiumum_flight = MAX_FLIGHT
+        self.slingshot_position = SLING_POS
+        
+        self.slingshot = slingshot
         self.bird_index = 0
         self.objects = object_list
         self.score = score
         self.birds = bird_q
         self.cats = cat_list
         self.space = space
-        self.shape_to_obj = {}
+        self.shape_to_obj: dict[pymunk.Shape, Object] = {}
         self.space.on_collision(post_solve=self._handle_collision)
-        
-    
-    def add_block(self,block:Block) -> None:
+
+    def add_block(self, block: Block) -> None:
 
         self.objects.append(block)
-        self.shape_to_obj[block.physics_shape] = block
+        if block.physics_shape is not None:
+            self.shape_to_obj[block.physics_shape] = block
 
-    def add_bird(self,bird:Ball) -> None:
+    def add_bird(self, bird: Bird) -> None:
 
         self.birds.append(bird)
-        
-    def add_cat(self, cat:Cat) -> None:
-        """ adds cat to level
-        """
-        self.cats.append(cat)
-        self.shape_to_obj[cat.physics_shape] = cat
 
-    def current_bird(self) -> Bird :
-        if self.bird_index < len(self.birds):
+    def add_cat(self, cat: Cat) -> None:
+        """  adds cat to level
+        """
+
+        self.cats.append(cat)
+        if cat.physics_shape is not None:
+            self.shape_to_obj[cat.physics_shape] = cat
+
+    def create_slingshot(self) -> Slingshot:
+
+        new_sling = Slingshot(self.space, self.current_bird(), *self.slingshot_position)
+        return new_sling
+
+    def handle_level_event(self, event: pygame.event.Event) -> None:
+        if self.slingshot is None:
+            return
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.__slingshot.launched:
+            self.slingshot.bird.use_ability()
+            return
+        self.slingshot.handle_event()
+
+    
+
+    def current_bird(self) -> Bird | None:
+        if self.bird_index <= len(self.birds):
             return self.birds[self.bird_index]
         return None
 
-    def get_next_bird(self):
-        self.bird_index +=1
+    def get_next_bird(self) -> Bird | None:
+        self.bird_index += 1
         if self.bird_index < len(self.birds):
             return self.birds[self.bird_index]
         else:
-            self.check_loss(self.space, True)
+            self.check_loss()
+            return None
 
-    def _handle_collision(self, arbiter, space, _data) -> None:
-        
+    def birds_left(self) -> int:
+
+        return len(self.birds) - self.bird_index - 1
+
+    def bird_done(self) -> bool:
+
+        if self.slingshot.bird.body.is_sleeping or self.flight_time >= self.MAX_FLIGHT:
+            return True
+        else:
+            return False
+
+    def retire_bird(self) -> None:
+        "figure out how to do poof in here or change somehow Riley"
+        self.slingshot.reset()
+
+    def load_next_bird(self) -> Slingshot:
+        self.bird_index +=1
+        self.flight_time = 0.0
+        return self.create_slingshot()
+
+    def _handle_collision(self, arbiter: pymunk.Arbiter,
+                          space: pymunk.Space, _data: typing.Any) -> None:
+
         # if not any(bird.launched for bird in self.birds):
         #     return
         impulse = arbiter.total_impulse.length
@@ -57,15 +106,24 @@ class Level:
         for shape in arbiter.shapes:
             obj = self.shape_to_obj.get(shape)
             if isinstance(obj, Damageable) and not obj.is_destroyed:
-                threshold = 150.0 if isinstance(obj, Cat) else self.IMPACT_THRESHOLD
-                damage = ((impulse - self.IMPACT_THRESHOLD) * self.DAMAGE_SCALE) / obj.resistance
+                if isinstance(obj, Cat):
+                    threshold = 150.0
+                else:
+                    threshold = self.IMPACT_THRESHOLD
+                damage = ((impulse - threshold) * self.DAMAGE_SCALE) / obj.resistance
                 obj.take_damage(damage)
 
                 if obj.is_destroyed:
                     self.score += obj.points
                     space.add_post_step_callback(self._remove_object, obj)
 
-    def _remove_object(self, space, obj) -> None:
+    def level_update(self, dt: float) -> None:
+
+        if self.slingshot is None or not self.slingshot.launched:
+            return None
+        self.flight_time += dt
+
+    def _remove_object(self, space: pymunk.Space, obj: Object) -> None:
         if obj.body in space.bodies:
             space.remove(obj.body, obj.physics_shape)
 
@@ -73,22 +131,20 @@ class Level:
 
         return all(cat.body not in self.space.bodies for cat in self.cats)
 
-
-    def check_loss(self, space, bool) -> None:
-        if bool == True:
+    def check_loss(self) -> bool:
+        if not self.birds and not self.all_cats_dead():
             print("you have lost")
-            pygame.quit()
-            sys.exit()
+            return True
+        elif self.all_cats_dead():
+            print("You win!")
+            return False
         else:
-            if self.all_cats_dead():
-                print("You win!")
-                pygame.quit()
-                sys.exit()
-            
-        
+            return None
+
     def reset_stuff(self) -> None:
-    
+
         self.score = 0.0
+        self.flight_time = 0.0
         self.bird_index = 0
         for obj in self.objects:
             obj.reset()
@@ -105,11 +161,15 @@ class Level:
             if bird.body in self.space.bodies:
                 self.space.remove(bird.body, bird.physics_shape)
 
-    def draw_level(self, screen) -> None:
+    def draw_level(self, screen: pygame.Screen) -> None:
 
         for obj in self.objects:
             obj.draw(screen)
+        self.slingshot.draw_back()
         for bird in self.birds:
             bird.draw(screen)
         for cat in self.cats:
             cat.draw(screen)
+        
+        self.slingshot.draw_front()
+
