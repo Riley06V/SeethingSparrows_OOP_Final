@@ -281,5 +281,5 @@ class Factory:
                 raise ValueError(f"Unknown bird type: {bird_type}")
 
             level.add_bird(bird)
-
+        level.slingshot = level.create_slingshot()
         return level
