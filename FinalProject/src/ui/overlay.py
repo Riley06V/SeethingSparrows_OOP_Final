@@ -89,3 +89,4 @@ class Overlay(Screen):
 
         for button in self.__buttons:
             button.draw(surface)
+            
