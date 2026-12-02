@@ -27,7 +27,7 @@ from level_factory import Factory
 from slingshot import Slingshot
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from game import Game
+    from ui.game import Game
 
 
 class PlayingScreen(Screen):
@@ -54,7 +54,7 @@ class PlayingScreen(Screen):
             raise ValueError(f"level {level} doesn't exist yet")
         self.__level: Level = built
         # Mikel's slingshot holds one bird at a time, Jason's level keeps the line of birds
-        self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
+        self.__slingshot = self.__level.create_slingshot()
         self.__finished: bool = False  # True once a cleared/failed card went up
         self.__hud = Hud(self.pause, self.restart)  # pause + reset buttons, top-left
         self.__score_board = ScoreBoard()           # score, top-right
@@ -62,7 +62,7 @@ class PlayingScreen(Screen):
         self.__particles = ParticleSystem()
         self.__damage = DamageWatcher(self.__level.objects + self.__level.cats)
         self.__damage.subscribe(self.__particles.on_damage)
-        self.__flight_time: float = 0.0  # seconds since the current bird was launched
+        # self.__flight_time: float = 0.0  # seconds since the current bird was launched
 
     @property
     def level_number(self) -> int:
@@ -131,11 +131,11 @@ class PlayingScreen(Screen):
     def restart(self) -> None:
         """Put everything back where the level started."""
         self.__level.reset_stuff()  # Jason's reset for every bird, block and cat (and bird_index)
-        self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
-        self.__score_board.set_score(self.__level.score)  # back to 0
+        self.__slingshot = self.__level.create_slingshot()
+        # self.__score_board.set_score(self.__level.score)  # back to 0
         self.__particles.clear()
-        self.__damage.reset()  # everything is back to full health, don't count that as damage
-        self.__flight_time = 0.0
+        # self.__damage.reset()  # everything is back to full health, don't count that as damage
+        # self.__flight_time = 0.0
         self.__finished = False
 
     def handle_event(self, event: pygame.event.Event) -> None:
@@ -150,20 +150,17 @@ class PlayingScreen(Screen):
             return  # a HUD button got clicked, don't also aim the slingshot
         if event.type == pygame.MOUSEBUTTONDOWN and self.__hud.covers(event.pos):
             return  # pressing on a HUD button shouldn't grab the bird
-        if self.__is_ability_click(event):
-            self.__slingshot.bird.use_ability()  # fast bird speeds up, basic bird does nothing
-            return
-        self.__slingshot.handle_event(event)
+        self.__level.handle_event()
 
-    def __is_ability_click(self, event: pygame.event.Event) -> bool:
-        """A left click while the bird is flying (and the level isn't over)."""
-        return (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
-                and self.__slingshot.launched and not self.__finished)
+    # def __is_ability_click(self, event: pygame.event.Event) -> bool:
+    #     """A left click while the bird is flying (and the level isn't over)."""
+    #     return (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+    #             and self.__slingshot.launched and not self.__finished)
 
     @property
     def birds_left(self) -> int:
         """Birds still waiting in line after the one on the slingshot."""
-        return len(self.__level.birds) - self.__level.bird_index - 1
+        return self.__level.birds_left()
 
     def update(self, dt: float) -> None:
         """Step the physics, then once the bird stops, decide what happens next."""
@@ -171,36 +168,34 @@ class PlayingScreen(Screen):
         self.__score_board.set_score(self.__level.score)  # goes up as cats get knocked out
         self.__damage.check()          # anything hurt this frame? -> particles burst
         self.__particles.update(dt)
-        if self.__finished or not self.__slingshot.launched:
-            return  # still aiming, or a card is already up
-        self.__flight_time += dt
-        if not self.__bird_done():
+        self.__level.level_update()
+        if not self.__level.bird_done():
             return  # bird is still moving
-        self.__retire_bird()
+        self.__level.retire_bird()
         if self.__level.all_cats_dead():
             self.__end(cleared=True)
         elif self.birds_left > 0:
-            self.__load_next_bird()
+            self.__level.load_next_bird()
         else:
             self.__end(cleared=False)
 
-    def __bird_done(self) -> bool:
-        """The bird stopped, or it's been rolling around too long."""
-        return (self.__slingshot.bird.body.is_sleeping
-                or self.__flight_time >= self.MAX_FLIGHT)
+    # def __bird_done(self) -> bool:
+    #     """The bird stopped, or it's been rolling around too long."""
+    #     return (
+    #             or self.__flight_time >= self.MAX_FLIGHT)
 
-    def __retire_bird(self) -> None:
-        """Poof the used bird so it doesn't stay lying around the level."""
-        poof(self.__slingshot.bird, self.__space, self.__particles)
-        self.__slingshot.in_space = False  # tell the slingshot it isn't in the space anymore
+    # def __retire_bird(self) -> None:
+    #     """Poof the used bird so it doesn't stay lying around the level."""
+    #     poof(self.__slingshot.bird, self.__space, self.__particles)
+    #     self.__slingshot.in_space = False  # tell the slingshot it isn't in the space anymore
 
-    def __load_next_bird(self) -> None:
-        """Put the next bird in line on the slingshot."""
-        # I move the index myself instead of calling get_next_bird(), so running
-        # out of birds shows my card instead of closing the window
-        self.__level.bird_index += 1
-        self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
-        self.__flight_time = 0.0
+    # def __load_next_bird(self) -> None:
+    #     """Put the next bird in line on the slingshot."""
+    #     # I move the index myself instead of calling get_next_bird(), so running
+    #     # out of birds shows my card instead of closing the window
+    #     self.__level.bird_index += 1
+    #     self.__slingshot = Slingshot(self.__space, self.__level.current_bird(), *self.SLING_POS)
+    #     self.__flight_time = 0.0
 
     def __end(self, cleared: bool) -> None:
         """Level over: put the cleared or failed card on top."""
