@@ -19,7 +19,7 @@ from ui.buttons import menu_button
 from ui.overlay import Overlay
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from ui.game import Game
+    from game import Game
     from ui.playing_screen import PlayingScreen
 
 

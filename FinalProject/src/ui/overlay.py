@@ -19,7 +19,7 @@ from ui.buttons import Clickable
 from ui.screens import Screen
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from ui.game import Game
+    from game import Game
 
 CARD: theme.Color = (246, 242, 234)  # off-white card, a bit warmer than pure white
 

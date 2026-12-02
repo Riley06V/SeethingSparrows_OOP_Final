@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 
-from ui.game import Game
+from game import Game
 
 if __name__ == "__main__":  # pragma: no cover
     Game().run()  # the Game Singleton opens the window and starts on the main menu
