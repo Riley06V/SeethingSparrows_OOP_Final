@@ -27,7 +27,7 @@ from level_factory import Factory
 from slingshot import Slingshot
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from ui.game import Game
+    from game import Game
 
 
 class PlayingScreen(Screen):
