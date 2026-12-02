@@ -9,16 +9,16 @@ class Level:
 
     IMPACT_THRESHOLD = 800.0   # Ignore gentle resting contact
     DAMAGE_SCALE = 0.05        # Tune this up/down to adjust lethality
+    MAX_FLIGHT: float = 5.0
 
     def __init__(self, space: pymunk.Space, object_list: list[Block], score: int, bird_q:
-                 list[Bird], cat_list: list[Cat], slingshot: Slingshot) -> None:
+                 list[Bird], cat_list: list[Cat]) -> None:
         SLING_POS: tuple[int, int] = (150, 500)
-        MAX_FLIGHT: float = 5.0
-        self.flight_time: float = 0.0
-        self.maxiumum_flight = MAX_FLIGHT
-        self.slingshot_position = SLING_POS
         
-        self.slingshot = slingshot
+        self.flight_time: float = 0.0
+        self.slingshot_position = SLING_POS
+        self.slingshot: Slingshot | None = None
+        
         self.bird_index = 0
         self.objects = object_list
         self.score = score
@@ -27,6 +27,7 @@ class Level:
         self.space = space
         self.shape_to_obj: dict[pymunk.Shape, Object] = {}
         self.space.on_collision(post_solve=self._handle_collision)
+        
 
     def add_block(self, block: Block) -> None:
 
@@ -54,10 +55,10 @@ class Level:
     def handle_level_event(self, event: pygame.event.Event) -> None:
         if self.slingshot is None:
             return
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.__slingshot.launched:
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.slingshot.launched:
             self.slingshot.bird.use_ability()
             return
-        self.slingshot.handle_event()
+        self.slingshot.handle_event(event)
 
     
 
@@ -79,14 +80,14 @@ class Level:
         return len(self.birds) - self.bird_index - 1
 
     def bird_done(self) -> bool:
-
-        if self.slingshot.bird.body.is_sleeping or self.flight_time >= self.MAX_FLIGHT:
-            return True
-        else:
+        if self.slingshot is None or not self.slingshot.launched:
             return False
+        return self.slingshot.bird.body.is_sleeping or self.flight_time >= self.MAX_FLIGHT
 
     def retire_bird(self) -> None:
         "figure out how to do poof in here or change somehow Riley"
+        self.flight_time = 0.0
+        self.bird_index +=1
         self.slingshot.reset()
 
     def load_next_bird(self) -> Slingshot:
@@ -165,11 +166,13 @@ class Level:
 
         for obj in self.objects:
             obj.draw(screen)
-        self.slingshot.draw_back()
+        self.slingshot.draw_back(screen)
         for bird in self.birds:
             bird.draw(screen)
         for cat in self.cats:
             cat.draw(screen)
         
-        self.slingshot.draw_front()
+        self.slingshot.draw_front(screen)
+        self.slingshot.draw_bands(screen)
+        self.slingshot.draw_trajectory(screen)
 

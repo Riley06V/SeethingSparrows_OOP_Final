@@ -27,7 +27,7 @@ from level_factory import Factory
 from slingshot import Slingshot
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from game import Game
+    from ui.game import Game
 
 
 class PlayingScreen(Screen):
@@ -54,7 +54,7 @@ class PlayingScreen(Screen):
             raise ValueError(f"level {level} doesn't exist yet")
         self.__level: Level = built
         # Mikel's slingshot holds one bird at a time, Jason's level keeps the line of birds
-        self.__slingshot = self.__level.create_slingshot()
+        # self.__slingshot = level.slingshot
         self.__finished: bool = False  # True once a cleared/failed card went up
         self.__hud = Hud(self.pause, self.restart)  # pause + reset buttons, top-left
         self.__score_board = ScoreBoard()           # score, top-right
@@ -131,7 +131,7 @@ class PlayingScreen(Screen):
     def restart(self) -> None:
         """Put everything back where the level started."""
         self.__level.reset_stuff()  # Jason's reset for every bird, block and cat (and bird_index)
-        self.__slingshot = self.__level.create_slingshot()
+        self.__level.create_slingshot()
         # self.__score_board.set_score(self.__level.score)  # back to 0
         self.__particles.clear()
         # self.__damage.reset()  # everything is back to full health, don't count that as damage
@@ -150,7 +150,7 @@ class PlayingScreen(Screen):
             return  # a HUD button got clicked, don't also aim the slingshot
         if event.type == pygame.MOUSEBUTTONDOWN and self.__hud.covers(event.pos):
             return  # pressing on a HUD button shouldn't grab the bird
-        self.__level.handle_event()
+        self.__level.handle_level_event(event)
 
     # def __is_ability_click(self, event: pygame.event.Event) -> bool:
     #     """A left click while the bird is flying (and the level isn't over)."""
@@ -168,7 +168,7 @@ class PlayingScreen(Screen):
         self.__score_board.set_score(self.__level.score)  # goes up as cats get knocked out
         self.__damage.check()          # anything hurt this frame? -> particles burst
         self.__particles.update(dt)
-        self.__level.level_update()
+        self.__level.level_update(dt)
         if not self.__level.bird_done():
             return  # bird is still moving
         self.__level.retire_bird()
@@ -212,11 +212,11 @@ class PlayingScreen(Screen):
     def draw(self, surface: pygame.Surface) -> None:
         """Background, slingshot back, level, slingshot front, particles, HUD + score."""
         surface.blit(self.__background, (0, 0))
-        self.__slingshot.draw_back(surface)   # back arm behind the birds
-        self.__slingshot.draw_bands(surface)
-        self.__slingshot.draw_trajectory(surface)  # Mikel's aiming dots, behind the level
+        # self.__slingshot.draw_back(surface)   # back arm behind the birds
+        # self.__slingshot.draw_bands(surface)
+        # self.__slingshot.draw_trajectory(surface)  # Mikel's aiming dots, behind the level
         self.__level.draw_level(surface)
-        self.__slingshot.draw_front(surface)  # front arm over the bird, so it sits in the fork
+        # self.__slingshot.draw_front(surface)  # front arm over the bird, so it sits in the fork
         self.__particles.draw(surface)
         self.__hud.draw(surface)
         self.__score_board.draw(surface)
