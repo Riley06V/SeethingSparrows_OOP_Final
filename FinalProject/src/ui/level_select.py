@@ -31,7 +31,7 @@ from ui.end_screens import MAX_STARS, star_points
 from ui.screens import Screen
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from ui.game import Game
+    from game import Game
 
 
 class LevelSelectScreen(Screen):

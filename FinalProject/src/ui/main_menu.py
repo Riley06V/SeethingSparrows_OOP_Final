@@ -15,7 +15,7 @@ from ui.buttons import Clickable, Disabled, menu_button
 from ui.screens import Screen
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from ui.game import Game
+    from game import Game
 
 
 class MainMenuScreen(Screen):

@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 import pygame
 
 from tests.helpers import start_pygame
-from ui.game import EmptyScreenStackError, Game
+from game import EmptyScreenStackError, Game
 from ui.screens import Screen
 
 
@@ -114,9 +114,9 @@ class TestGame(unittest.TestCase):
     def test_run_until_quit(self) -> None:
         """run() keeps looping until it sees QUIT (events and display are mocked)."""
         frames = [[], [pygame.event.Event(pygame.QUIT)]]  # frame 1 nothing, frame 2 quit
-        with patch("ui.game.pygame.event.get", side_effect=frames), \
-                patch("ui.game.pygame.display.flip") as flip, \
-                patch("ui.game.pygame.quit"), \
+        with patch("game.pygame.event.get", side_effect=frames), \
+                patch("game.pygame.display.flip") as flip, \
+                patch("game.pygame.quit"), \
                 patch.object(Game, "show_main_menu", lambda g: g.replace(FakeScreen(g))):
             self.game.run()
         self.assertEqual(flip.call_count, 2)

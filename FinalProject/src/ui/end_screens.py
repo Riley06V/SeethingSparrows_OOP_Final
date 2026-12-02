@@ -20,7 +20,7 @@ from ui.buttons import Disabled, menu_button
 from ui.overlay import Overlay
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
-    from ui.game import Game
+    from game import Game
     from ui.playing_screen import PlayingScreen
 
 RED: theme.Color = (214, 64, 52)     # failed banner
