@@ -4,6 +4,9 @@ import typing
 import pymunk
 import pygame
 
+# For the observer design pattern for bird, e.g. Riley's Bird Poof
+BirdListener = typing.Callable[[Bird], None]
+
 
 class Level:
 
@@ -18,6 +21,7 @@ class Level:
         self.flight_time: float = 0.0
         self.slingshot_position = SLING_POS
         self.slingshot: Slingshot | None = None
+        self.retire_listeners: list[BirdListener] = [] # Observer: told when a bird is retired
         
         self.bird_index = 0
         self.objects = object_list
@@ -84,12 +88,17 @@ class Level:
         return self.slingshot.bird.body.is_sleeping or self.flight_time >= self.MAX_FLIGHT
 
     def retire_bird(self) -> None:
-        "figure out how to do poof in here or change somehow Riley"
-        
+        """Telling listener's of bird, that bird is removed from physics"""        
         if self.slingshot is None:
             return
         self.slingshot.reset()
         self.flight_time = 0.0
+        for listener in self.retire_listeners:
+            listener(self.slingshot.bird)
+
+    def on_bird_retired(self, listener: BirdListener) -> None:
+        """Subscribe: listener(bird) gets called every time a used bird is retired"""
+        self.retire_listeners.append(listener)
 
     def load_next_bird(self) -> Slingshot:
         self.bird_index += 1
@@ -164,17 +173,18 @@ class Level:
             if bird.body in self.space.bodies:
                 self.space.remove(bird.body, bird.physics_shape)
 
-    def draw_level(self, screen: pygame.Screen) -> None:
+    def draw_level(self, screen: pygame.Surface) -> None:
+
+        self.slingshot.draw_back(screen)
+        self.slingshot.draw_bands(screen)
+        self.slingshot.draw_trajectory(screen)
 
         for obj in self.objects:
             obj.draw(screen)
-        self.slingshot.draw_back(screen)
         for bird in self.birds:
             bird.draw(screen)
         for cat in self.cats:
             cat.draw(screen)
         
         self.slingshot.draw_front(screen)
-        self.slingshot.draw_bands(screen)
-        self.slingshot.draw_trajectory(screen)
 

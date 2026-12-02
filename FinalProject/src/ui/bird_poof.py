@@ -4,18 +4,18 @@
 
 Once a launched bird stops moving, it disappears and leaves a burst of
 particles in its own color, so old birds don't pile up in the level.
+This is only the looks: taking the bird out of physics is the slingshot's job
 """
 
 from __future__ import annotations
 
 __author__ = "Riley Valdez"
-__date__ = "2026/11/30"
+__date__ = "2026/12/02"
 __license__ = "MIT"
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __maintainer__ = "Riley Valdez"
 
 import pygame
-import pymunk
 
 from objects import Bird
 from ui import theme
@@ -37,11 +37,9 @@ def feather_color(bird: Bird) -> theme.Color:
             sum(p.b for p in solid) // len(solid))
 
 
-def poof(bird: Bird, space: pymunk.Space, particles: ParticleSystem) -> None:
+def poof(bird: Bird, particles: ParticleSystem) -> None:
     """Take a used bird out of the level with a puff of feathers."""
     pos = (bird.body.position.x, bird.body.position.y)
-    if bird.body in space.bodies and bird.physics_shape is not None:
-        space.remove(bird.body, bird.physics_shape)
     bird.current_image = None  # Object.draw skips anything without an image
     color = feather_color(bird)
     shade = (color[0] * 2 // 3, color[1] * 2 // 3, color[2] * 2 // 3)  # darker version
