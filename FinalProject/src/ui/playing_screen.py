@@ -54,7 +54,7 @@ class PlayingScreen(Screen):
             raise ValueError(f"level {level} doesn't exist yet")
         self.__level: Level = built
         # Mikel's slingshot holds one bird at a time, Jason's level keeps the line of birds
-        # self.__slingshot = level.slingshot
+        # self.__slingshot = self.__level.create_slingshot()
         self.__finished: bool = False  # True once a cleared/failed card went up
         self.__hud = Hud(self.pause, self.restart)  # pause + reset buttons, top-left
         self.__score_board = ScoreBoard()           # score, top-right
@@ -131,7 +131,7 @@ class PlayingScreen(Screen):
     def restart(self) -> None:
         """Put everything back where the level started."""
         self.__level.reset_stuff()  # Jason's reset for every bird, block and cat (and bird_index)
-        self.__level.create_slingshot()
+        self.__level.slingshot = self.__level.create_slingshot()
         # self.__score_board.set_score(self.__level.score)  # back to 0
         self.__particles.clear()
         # self.__damage.reset()  # everything is back to full health, don't count that as damage
