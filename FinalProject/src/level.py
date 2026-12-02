@@ -63,7 +63,7 @@ class Level:
     
 
     def current_bird(self) -> Bird | None:
-        if self.bird_index <= len(self.birds):
+        if self.bird_index < len(self.birds):
             return self.birds[self.bird_index]
         return None
 
@@ -76,8 +76,7 @@ class Level:
             return None
 
     def birds_left(self) -> int:
-
-        return len(self.birds) - self.bird_index - 1
+        return max(0, len(self.birds) - self.bird_index - 1)
 
     def bird_done(self) -> bool:
         if self.slingshot is None or not self.slingshot.launched:
@@ -86,14 +85,17 @@ class Level:
 
     def retire_bird(self) -> None:
         "figure out how to do poof in here or change somehow Riley"
-        self.flight_time = 0.0
-        self.bird_index +=1
+        
+        if self.slingshot is None:
+            return
         self.slingshot.reset()
+        self.flight_time = 0.0
 
     def load_next_bird(self) -> Slingshot:
-        self.bird_index +=1
+        self.bird_index += 1
         self.flight_time = 0.0
-        return self.create_slingshot()
+        self.slingshot = self.create_slingshot()
+        return self.slingshot
 
     def _handle_collision(self, arbiter: pymunk.Arbiter,
                           space: pymunk.Space, _data: typing.Any) -> None:
@@ -133,7 +135,7 @@ class Level:
         return all(cat.body not in self.space.bodies for cat in self.cats)
 
     def check_loss(self) -> bool:
-        if not self.birds and not self.all_cats_dead():
+        if self.bird_index >= len(self.birds) and not self.all_cats_dead():
             print("you have lost")
             return True
         elif self.all_cats_dead():
