@@ -1,6 +1,8 @@
 # import assets
 from level import Level
-from objects import Block, Cat, BasicBird, FastBird
+from objects import Block, Cat, BasicBird, FastBird, Bird
+from typing import Any
+import pymunk
 
 """level numbern is the parameter
 
@@ -240,7 +242,7 @@ LEVEL_7 = {
 
 class Factory:
 
-    LEVELS = {
+    LEVELS: dict[int, dict[str, Any]] = {
         1: LEVEL_1,
         2: LEVEL_2,
         3: LEVEL_3,
@@ -248,12 +250,11 @@ class Factory:
         5: LEVEL_5,
         6: LEVEL_6,
         7: LEVEL_7
-
     }
 
     """level parameters are self, object_list, score, bird_q, pig_list"""
-
-    def create_level(self, space, number) -> Level:
+    @classmethod
+    def create_level(self, space: pymunk.Space, number: int) -> Level:
         # number = input("enter level number")
 
         if number not in self.LEVELS:
@@ -273,6 +274,7 @@ class Factory:
             x = 155 - (i * 45)
             y = 700
 
+            bird: Bird
             if bird_type == "basic":
                 bird = BasicBird(space, x, y, radius=20, bounce=0.5, mass=10)
             elif bird_type == "fast":

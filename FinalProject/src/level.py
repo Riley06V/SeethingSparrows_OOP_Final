@@ -16,6 +16,8 @@ class Level:
 
     def __init__(self, space: pymunk.Space, object_list: list[Block], score: int, bird_q:
                  list[Bird], cat_list: list[Cat]) -> None:
+        """ initializes the level class with all of the needed variables
+        """
         SLING_POS: tuple[int, int] = (150, 500)
 
         self.flight_time: float = 0.0
@@ -33,6 +35,8 @@ class Level:
         self.space.on_collision(post_solve=self._handle_collision)
 
     def add_block(self, block: Block) -> None:
+        """takes in a block for the level and updates the internal list of blocks
+        """
 
         self.objects.append(block)
         if block.physics_shape is not None:
@@ -63,10 +67,10 @@ class Level:
             return
         self.slingshot.handle_event(event)
 
-    def current_bird(self) -> Bird | None:
+    def current_bird(self) -> Bird:
         if self.bird_index < len(self.birds):
             return self.birds[self.bird_index]
-        return None
+        raise IndexError("No birds left in level")
 
     def get_next_bird(self) -> Bird | None:
         self.bird_index += 1
@@ -88,7 +92,6 @@ class Level:
         """Telling listener's of bird, that bird is removed from physics"""
         if self.slingshot is None:
             return
-        self.slingshot.reset()
         self.flight_time = 0.0
         for listener in self.retire_listeners:
             listener(self.slingshot.bird)
@@ -133,14 +136,14 @@ class Level:
         self.flight_time += dt
 
     def _remove_object(self, space: pymunk.Space, obj: Object) -> None:
-        if obj.body in space.bodies:
+        if obj.body in space.bodies and obj.physics_shape is not None:
             space.remove(obj.body, obj.physics_shape)
 
     def all_cats_dead(self) -> bool:
 
         return all(cat.body not in self.space.bodies for cat in self.cats)
 
-    def check_loss(self) -> bool:
+    def check_loss(self) -> bool | None:
         if self.bird_index >= len(self.birds) and not self.all_cats_dead():
             print("you have lost")
             return True
@@ -152,29 +155,30 @@ class Level:
 
     def reset_stuff(self) -> None:
 
-        self.score = 0.0
+        self.score = 0
         self.flight_time = 0.0
         self.bird_index = 0
         for obj in self.objects:
             obj.reset()
-            if obj.body not in self.space.bodies:
+            if obj.body not in self.space.bodies and obj.physics_shape is not None:
                 self.space.add(obj.body, obj.physics_shape)
 
         for cat in self.cats:
             cat.reset()
-            if cat.body not in self.space.bodies:
+            if cat.body not in self.space.bodies and cat.physics_shape is not None:
                 self.space.add(cat.body, cat.physics_shape)
 
         for bird in self.birds:
             bird.reset()
-            if bird.body in self.space.bodies:
+            if bird.body in self.space.bodies and bird.physics_shape is not None:
                 self.space.remove(bird.body, bird.physics_shape)
 
     def draw_level(self, screen: pygame.Surface) -> None:
 
-        self.slingshot.draw_back(screen)
-        self.slingshot.draw_bands(screen)
-        self.slingshot.draw_trajectory(screen)
+        if self.slingshot is not None:
+            self.slingshot.draw_back(screen)
+            self.slingshot.draw_bands(screen)
+            self.slingshot.draw_trajectory(screen)
 
         for obj in self.objects:
             obj.draw(screen)
@@ -182,5 +186,5 @@ class Level:
             bird.draw(screen)
         for cat in self.cats:
             cat.draw(screen)
-
-        self.slingshot.draw_front(screen)
+        if self.slingshot is not None:
+            self.slingshot.draw_front(screen)
