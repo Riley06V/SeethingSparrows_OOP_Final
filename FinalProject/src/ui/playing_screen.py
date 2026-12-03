@@ -35,7 +35,7 @@ class PlayingScreen(Screen):
     """One level being played."""
 
     GRAVITY: tuple[float, float] = (0.0, 980.0)  # +y is down on screen, so this pulls down
-   
+
     def __init__(self, game: Game, level: int = 1) -> None:
         """Build the physics world and ask the Factory for the level."""
         super().__init__(game)
@@ -150,8 +150,8 @@ class PlayingScreen(Screen):
         if event.type == pygame.MOUSEBUTTONDOWN and self.__hud.covers(event.pos):
             return  # pressing on a HUD button shouldn't grab the bird
         if not self.__finished:
-            self.__level.handle_level_event(event)  #Checking event to handle
-   
+            self.__level.handle_level_event(event)  # Checking event to handle
+
     @property
     def birds_left(self) -> int:
         """Birds still waiting in line after the one on the slingshot."""

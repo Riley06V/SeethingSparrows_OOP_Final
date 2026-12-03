@@ -17,12 +17,12 @@ class Level:
     def __init__(self, space: pymunk.Space, object_list: list[Block], score: int, bird_q:
                  list[Bird], cat_list: list[Cat]) -> None:
         SLING_POS: tuple[int, int] = (150, 500)
-        
+
         self.flight_time: float = 0.0
         self.slingshot_position = SLING_POS
         self.slingshot: Slingshot | None = None
-        self.retire_listeners: list[BirdListener] = [] # Observer: told when a bird is retired
-        
+        self.retire_listeners: list[BirdListener] = []  # Observer: told when a bird is retired
+
         self.bird_index = 0
         self.objects = object_list
         self.score = score
@@ -31,7 +31,6 @@ class Level:
         self.space = space
         self.shape_to_obj: dict[pymunk.Shape, Object] = {}
         self.space.on_collision(post_solve=self._handle_collision)
-        
 
     def add_block(self, block: Block) -> None:
 
@@ -64,8 +63,6 @@ class Level:
             return
         self.slingshot.handle_event(event)
 
-    
-
     def current_bird(self) -> Bird | None:
         if self.bird_index < len(self.birds):
             return self.birds[self.bird_index]
@@ -88,7 +85,7 @@ class Level:
         return self.slingshot.bird.body.is_sleeping or self.flight_time >= self.MAX_FLIGHT
 
     def retire_bird(self) -> None:
-        """Telling listener's of bird, that bird is removed from physics"""        
+        """Telling listener's of bird, that bird is removed from physics"""
         if self.slingshot is None:
             return
         self.slingshot.reset()
@@ -185,6 +182,5 @@ class Level:
             bird.draw(screen)
         for cat in self.cats:
             cat.draw(screen)
-        
-        self.slingshot.draw_front(screen)
 
+        self.slingshot.draw_front(screen)
