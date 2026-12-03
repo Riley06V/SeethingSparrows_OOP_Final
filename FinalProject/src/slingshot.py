@@ -173,7 +173,7 @@ class Slingshot:
             # draw a smooth arc between anchors
             arc_rect = pygame.Rect(left_anchor.x, resting_point.y - 20,
                                    right_anchor.x - left_anchor.x, 40)
-            pygame.draw.arc(screen, band_color, arc_rect, math.pi, 2*math.pi, band_width)
+            pygame.draw.arc(screen, band_color, arc_rect, math.pi, 2 * math.pi, band_width)
 
     def draw_trajectory(self, screen: pygame.Surface) -> None:
         """Draw the projected trajectory while dragging the bird."""
@@ -189,7 +189,7 @@ class Slingshot:
         # Calculate and draw trajectory points at regular time intervals
         for dt in range(1, 20):  # dt = time step
             time = dt * 0.1
-            pos = initial_pos + velocity*time + 0.5*gravity*time**2
+            pos = initial_pos + velocity * time + 0.5 * gravity * time**2
             if pos.y >= self.ground_y:  # do not let trajectory go through the floor
                 break
 
