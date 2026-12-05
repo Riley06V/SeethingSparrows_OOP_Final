@@ -58,8 +58,9 @@ class TestMainMenu(unittest.TestCase):
         self.game.quit.assert_called_once()
 
     def test_level_select_coming_soon(self) -> None:
-        """Level select is grayed out for now."""
-        self.assertIsInstance(self.menu.buttons[1], Disabled)
+        """Level select can still be grayed out."""
+        menu = MainMenuScreen(self.game, level_select_ready=False)
+        self.assertIsInstance(menu.buttons[1], Disabled)
 
     def test_level_select_ready(self) -> None:
         """Once it's ready the button works."""
@@ -69,6 +70,7 @@ class TestMainMenu(unittest.TestCase):
 
     def test_arrow_keys_skip_disabled(self) -> None:
         """Down goes Play -> Quit (skips the gray one) then wraps back to Play."""
+        self.menu = MainMenuScreen(self.game, level_select_ready=False)
         self.menu.handle_event(press(pygame.K_DOWN))
         self.assertEqual(self.menu.focus, 0)
         self.menu.handle_event(press(pygame.K_DOWN))
@@ -78,6 +80,7 @@ class TestMainMenu(unittest.TestCase):
 
     def test_up_starts_at_bottom(self) -> None:
         """First Up press goes to Quit, W goes back up."""
+        self.menu = MainMenuScreen(self.game, level_select_ready=False)
         self.menu.handle_event(press(pygame.K_UP))
         self.assertEqual(self.menu.focus, 2)
         self.menu.handle_event(press(pygame.K_w))
