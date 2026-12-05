@@ -5,10 +5,19 @@ __date__ = "2026/12/01"
 
 import math
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, TypedDict
 
 import pygame
 import pymunk
+
+
+class PhysicsState(TypedDict):
+    """Stores an object's initial physics state."""
+
+    position: pymunk.Vec2d
+    velocity: pymunk.Vec2d
+    angle: float
+    angular_velocity: float
 
 
 class Object:
@@ -46,7 +55,7 @@ class Object:
         self.set_images(surface, damaged_surface, size=image_size, rotation=image_rotation)
 
         # Initial physics state for resetting
-        self.initial_state: dict[str, object] | None = None
+        self.initial_state: PhysicsState | None = None
 
     def get_asset(self, name: str) -> pygame.Surface:
         """Return a cached asset surface, loading it the first time it is requested."""
@@ -135,14 +144,17 @@ class Object:
         """Save the initial physics state for resetting."""
 
         self.initial_state = {
-            "position": tuple(self.body.position),
-            "velocity": tuple(self.body.velocity),
+            "position": pymunk.Vec2d(*self.body.position),
+            "velocity": pymunk.Vec2d(*self.body.velocity),
             "angle": self.body.angle,
             "angular_velocity": self.body.angular_velocity
         }
 
     def add_to_space(self) -> None:
         """Add the object's body and shape to the physics space."""
+
+        if self.physics_shape is None:
+            raise RuntimeError("Cannot add an object without a physics shape.")
 
         self.space.add(self.body, self.physics_shape)
 
@@ -158,7 +170,7 @@ class Object:
         self.body.angular_velocity = self.initial_state["angular_velocity"]
 
         # Clear accumulated forces and torque
-        self.body.force = (0, 0)
+        self.body.force = pymunk.Vec2d(0, 0)
         self.body.torque = 0
 
         # Restore the normal image. Damageable subclasses restore health too.
@@ -215,8 +227,8 @@ class Ball(Object):
         self.physics_shape.friction = 0.5
 
         # Initial position and velocity
-        self.body.position = (x, y)
-        self.body.velocity = (v_x, v_y)
+        self.body.position = pymunk.Vec2d(x, y)
+        self.body.velocity = pymunk.Vec2d(v_x, v_y)
 
         if add_to_space:
             self.add_to_space()
@@ -227,7 +239,7 @@ class Damageable:
     """Mixin for objects that can receive damage."""
 
     # These image attributes are supplied by Object
-    base_image: pygame.Surface
+    base_image: pygame.Surface | None
     damaged_image: pygame.Surface | None
     current_image: pygame.Surface | None
 
@@ -351,8 +363,8 @@ class Block(Object, Damageable):
         self.physics_shape.friction = material_properties["friction"]
 
         # Initial position and velocity
-        self.body.position = (x, y)
-        self.body.velocity = (v_x, v_y)
+        self.body.position = pymunk.Vec2d(x, y)
+        self.body.velocity = pymunk.Vec2d(v_x, v_y)
 
         # Durability scales with the block's area.
         health = material_properties["durability"] * area / 2000
@@ -409,7 +421,7 @@ class Bird(Ball):
             return False
 
         if velocity is not None:
-            self.body.velocity = velocity
+            self.body.velocity = pymunk.Vec2d(*velocity)
 
         self.add_to_space()
         self.launched = True
@@ -469,7 +481,7 @@ class FastBird(Bird):
         if velocity.length == 0:
             return False
 
-        self.body.velocity = (
+        self.body.velocity = pymunk.Vec2d(
             velocity.x * self.speed_multiplier,
             velocity.y * self.speed_multiplier
         )
