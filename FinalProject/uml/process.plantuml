@@ -1,77 +1,91 @@
 @startuml process
 ' Seething Sparrows - Process View (4+1)
-' Activity diagram: the runtime flow of a play session, split into swimlanes
-' by which part of the program does each step. Names match the Scenario and
-' Development views (Game, Level Generator, Collision Handler, Pymunk Space).
+' Sequence diagram: the runtime flow of playing one level, using the real
+' classes in src/ and src/ui/ (after the Level refactor, Dec 2).
 
-title Seething Sparrows — Process View (Activity Diagram)
+title Seething Sparrows — Process View (Playing a Level)
 
 skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
 
-|Player|
-start
-:Launch the program;
+actor Player
+participant "Game\n<<Singleton>>" as Game
+participant "MainMenu /\nLevelSelect\n<<Screen>>" as Menu
+participant "PlayingScreen\n<<Screen>>" as Play
+participant "Factory\n<<Factory>>" as Factory
+participant "Level" as Level
+participant "Slingshot" as Sling
+participant "pymunk Space" as Space
+participant "DamageWatcher ->\nParticleSystem\n<<Observer>>" as Particles
 
-|Game|
-:Open window, show level selector;
+== Start the program ==
+Player -> Game : python main.py
+Game -> Menu : push(MainMenuScreen)
+Player -> Menu : click PLAY (or a level button)
+Menu -> Game : start_level(n)
+Game -> Play : replace(PlayingScreen(game, n))
+Play -> Space : make Space (gravity, walls)
+Play -> Factory : create_level(space, n)
+Factory -> Level : add blocks, cats, birds
+Factory -> Sling : level.slingshot = create_slingshot()
+Factory --> Play : level
+Play -> Level : on_bird_retired(poof)  // subscribe
 
-|Player|
-:Select a level;
+== Every frame (60 FPS): Screen.frame() = handle_event -> update -> draw ==
+loop until a cleared/failed card is up
+  Game -> Play : frame(events, dt, surface)
 
-|Level Generator|
-:Build level entities\n(birds, pigs, blocks);
+  group handle_event
+    Player -> Play : drag / release / click
+    Play -> Level : handle_level_event(event)
+    alt bird already launched (left click)
+      Level -> Level : bird.use_ability()  // FastBird speeds up
+    else still aiming
+      Level -> Sling : handle_event(event)
+      Sling -> Space : add bird + launch velocity (on release)
+    end
+  end
 
-|Game|
-:Add entities to the Pymunk Space;
+  group update
+    Play -> Space : step(dt)
+    Space -> Level : post_solve collision
+    Level -> Level : take_damage, score += points,\nremove destroyed block/cat
+    Play -> Particles : check()  // health dropped -> burst
+    Play -> Level : level_update(dt)  // flight time
+    opt bird_done() (asleep, or 5 s in the air)
+      Play -> Level : retire_bird()
+      Level -> Space : _remove_object(bird)
+      Level --> Play : notify listeners -> poof(bird)  // Observer
+      alt all_cats_dead()
+        Play -> Game : record_stars(), push(LevelClearedScreen)
+      else birds_left() > 0
+        Play -> Level : load_next_bird()
+        Level -> Sling : new Slingshot(next bird)
+      else no birds left
+        Play -> Game : push(LevelFailedScreen)
+      end
+    end
+  end
 
-repeat
-  |Player|
-  :Drag slingshot back and release;
+  group draw
+    Play -> Level : draw_level(surface)  // slingshot, blocks, birds, cats
+    Play -> Particles : draw(surface)
+    Play -> Play : HUD + score
+  end
+end
 
-  |Game|
-  :Apply launch impulse to bird;
-
-  |Player|
-  if (Click mid-flight?) then (yes)
-    |Game|
-    :Activate bird ability\n(later feature);
-  else (no)
-  endif
-
-  |Pymunk Space|
-  repeat
-    :Step physics one frame\n(gravity, movement);
-    |Collision Handler|
-    :Detect collisions,\ndamage blocks and pigs;
-    |Game|
-    :Update score, render frame (60 FPS);
-    |Pymunk Space|
-  repeat while (Objects still moving?) is (yes)
-  ->no;
-
-  |Player|
-  if (Bad shot?) then (yes)
-    :Press Restart;
-    |Game|
-    :Reload current level;
-  else (no)
-  endif
-
-  |Game|
-repeat while (Pigs left AND birds left?) is (yes)
-->no;
-
-if (All pigs defeated?) then (yes)
-  :Level Complete, show score;
-  |Player|
-  :Continue to next level or exit;
-else (no)
-  |Game|
-  :Level Failed;
-  |Player|
-  :Retry level or exit;
-endif
-
-stop
+== Cards and restart (State: screen stack) ==
+alt Player presses Esc / pause button
+  Play -> Game : push(PauseScreen)  // overlay, level stops updating
+  Player -> Game : RESUME -> pop()
+else Player presses R / RETRY / REPLAY
+  Play -> Level : reset_stuff()
+  Play -> Level : slingshot = create_slingshot()
+else NEXT LEVEL
+  Game -> Play : start_level(n + 1)
+else MAIN MENU
+  Game -> Menu : show_main_menu()
+end
 
 @enduml

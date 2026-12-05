@@ -1,50 +1,63 @@
 @startuml physical
 ' Seething Sparrows - Physical View (4+1)
-' Deployment diagram: which machine runs which part of the software.
+' Deployment diagram: which machine runs which part of the software
+' (updated Dec 2 to match the real repo layout and tools).
 
 title Seething Sparrows — Physical View (Deployment Diagram)
 
 skinparam shadowing false
 left to right direction
 
-node "Developer's PC (Windows)" <<device>> as DevPC {
+node "Developer's PC\n(Windows / macOS / Linux)" <<device>> as DevPC {
   node "VS Code" <<IDE>> as VSCode
+  artifact "git + .githooks\n(pre-commit: no commits on main)" as Git
   node "Docker Desktop" <<execution environment>> {
-    node "seething-sparrows container\n(python:3.14)" <<container>> as Container {
-      artifact "FinalProject/ source\n(repo folder)" as Src
-      artifact "FinalProject/Makefile\nflake8 / mypy / pytest / hypothesis" as Checks
-      artifact "plantuml.jar + graphviz\n(make create-uml)" as Uml
+    node "seething-sparrows container\n(python:3.14, SDL dummy driver)" <<container>> as Container {
+      artifact "repo folder\n(mounted from the PC)" as Src
+      artifact "Makefile\nflake8 / mypy --strict / pytest + hypothesis" as Checks
+      artifact "pdoc + plantuml.jar + graphviz\n(make create-docs / create-uml)" as Docs
     }
   }
-  artifact "git + hooks" as Git
 }
 
-node "Player's PC (Windows)" <<device>> as PlayerPC {
-  node "Python 3.14 venv" <<execution environment>> {
-    artifact "FinalProject/src\n(main.py, objects.py)" as Game
-    artifact "pygame + pymunk" as Libs
+node "Player's PC\n(Windows / macOS / Linux)" <<device>> as PlayerPC {
+  node "Python 3.12+" <<execution environment>> as Py {
+    artifact "FinalProject/src/\nmain.py, game.py, level.py,\nlevel_factory.py, objects.py, slingshot.py" as Core
+    artifact "FinalProject/src/ui/\nscreens, buttons, HUD, particles" as UI
+    artifact "pygame-ce + pymunk" as Libs
   }
-  folder "FinalProject/assets/\n(sprites, background)" as Data
+  folder "FinalProject/assets/\n(sprites, background, fonts)" as Assets
+  node "Game window\n(1280 x 720, 60 FPS)" <<display>> as Window
 }
 
 cloud "GitHub" {
   database "SeethingSparrows_OOP_Final\nrepository" as Repo
-  node "GitHub Actions runner\n(ubuntu-latest)" <<execution environment>> as Runner {
-    artifact "ci-test.yml\n(lint, type check, tests)" as CI
+  node "GitHub Actions runner\n(ubuntu-latest, Python 3.14)" <<execution environment>> as Runner {
+    artifact "ci-test.yml\n(style, type check, tests)" as CI
   }
 }
 
-VSCode --> Container : attaches to
-Git --> Repo : push / pull (HTTPS)
+VSCode --> Src : edits
+Checks ..> Src : runs checks on
+Git --> Repo : push / pull (HTTPS), PRs
 Repo --> Runner : triggers CI on push / PR
 Repo --> PlayerPC : git clone
-Game ..> Libs : imports
-Game ..> Data : loads images
+Core ..> UI : starts screens
+Core ..> Libs : imports
+UI ..> Libs : imports
+UI ..> Assets : loads images + fonts
+Core ..> Assets : loads sprites
+UI --> Window : draws frames
 
-note left of PlayerPC
+note top of PlayerPC
   Usually the same laptop as the
-  developer's PC. The game window
-  only opens here, not in Docker.
+  developer's PC. We run it on Windows,
+  Ubuntu and macOS: pygame-ce and pymunk
+  are cross-platform, so the same code
+  runs everywhere. The game window only
+  opens here; inside Docker and CI, SDL
+  uses the "dummy" driver, so tests run
+  without a screen.
 end note
 
 @enduml
