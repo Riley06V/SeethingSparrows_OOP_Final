@@ -34,7 +34,7 @@ if TYPE_CHECKING:  # pragma: no cover - type hints only
 class PlayingScreen(Screen):
     """One level being played."""
 
-    GRAVITY: tuple[float, float] = (0.0, 980.0)  # +y is down on screen, so this pulls down
+    GRAVITY = pymunk.Vec2d(0.0, 980.0)  # +y is down on screen, so this pulls down
 
     def __init__(self, game: Game, level: int = 1) -> None:
         """Build the physics world and ask the Factory for the level."""

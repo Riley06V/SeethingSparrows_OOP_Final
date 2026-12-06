@@ -21,17 +21,17 @@ from ui.buttons import (Button, ButtonDecorator, Disabled, HoverGrow,
                         PressDown, menu_button)
 
 
-def mouse_move(pos: tuple) -> pygame.event.Event:
+def mouse_move(pos: tuple[int, int]) -> pygame.event.Event:
     """Fake a mouse move."""
     return pygame.event.Event(pygame.MOUSEMOTION, pos=pos)
 
 
-def mouse_down(pos: tuple, button: int = 1) -> pygame.event.Event:
+def mouse_down(pos: tuple[int, int], button: int = 1) -> pygame.event.Event:
     """Fake a mouse press."""
     return pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=pos, button=button)
 
 
-def mouse_up(pos: tuple, button: int = 1) -> pygame.event.Event:
+def mouse_up(pos: tuple[int, int], button: int = 1) -> pygame.event.Event:
     """Fake a mouse release."""
     return pygame.event.Event(pygame.MOUSEBUTTONUP, pos=pos, button=button)
 
