@@ -96,11 +96,10 @@ class MainMenuScreen(Screen):
         # Indexes of buttons that can be used. With Level select disabled,
         # this is [0, 2]: the grayed-out button is never landed on.
         usable: list[int] = [i for i, b in enumerate(self.__buttons) if b.enabled]
-        if self.__focus not in usable:
+        if self.__focus is None or self.__focus not in usable:
             # Nothing focused yet: Down starts at the top, Up at the bottom.
             self.__focus = usable[0] if step > 0 else usable[-1]
         else:
-            assert self.__focus is not None  # promise for mypy
             here: int = usable.index(self.__focus)  # position within `usable`
             # % wraps around: going down from the last button returns to
             # the first one.

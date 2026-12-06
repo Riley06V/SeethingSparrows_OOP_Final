@@ -40,9 +40,7 @@ class Background:
         self.__size: tuple[int, int] = size
         # True only if a path was given AND that file is really there.
         self.__from_file: bool = image_path is not None and image_path.exists()
-        if self.__from_file:
-            # mypy can't tell image_path isn't None here, so I promise it.
-            assert image_path is not None
+        if image_path is not None and self.__from_file:
             # .convert() changes the picture to the screen's pixel format,
             # which makes drawing it every frame much faster.
             picture: pygame.Surface = pygame.image.load(str(image_path)).convert()
