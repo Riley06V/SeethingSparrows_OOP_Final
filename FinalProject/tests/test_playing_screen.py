@@ -128,7 +128,7 @@ class TestPlayingScreen(unittest.TestCase):
         self.assertIs(self.screen.slingshot.bird, self.screen.level.birds[0])
         self.assertEqual(
             self.screen.slingshot.bird.body.position,
-            self.screen.level.slingshot.bird_position,
+            self.screen.slingshot.bird_position,
         )
         self.assertFalse(self.screen.slingshot.launched)
         self.assertFalse(self.screen.finished)
@@ -136,13 +136,13 @@ class TestPlayingScreen(unittest.TestCase):
 
     def test_score_follows_level(self) -> None:
         """The top-right score shows Jason's level score after each update."""
-        self.screen.level.score = 600.0
+        self.screen.level.score = 600
         self.screen.update(0.016)
         self.assertEqual(self.screen.score_board.score, 600)
 
     def test_restart_resets_score(self) -> None:
         """Restarting puts the score back to 0."""
-        self.screen.level.score = 600.0
+        self.screen.level.score = 600
         self.screen.update(0.016)
         self.screen.restart()
         self.assertEqual(self.screen.score_board.score, 0)
@@ -239,7 +239,7 @@ class TestPlayingScreen(unittest.TestCase):
         self.assertFalse(self.screen.slingshot.launched)
         self.assertEqual(
             self.screen.slingshot.bird.body.position,
-            self.screen.level.slingshot.bird_position,
+            self.screen.slingshot.bird_position,
         )
 
     def test_press_on_hud_doesnt_aim(self) -> None:

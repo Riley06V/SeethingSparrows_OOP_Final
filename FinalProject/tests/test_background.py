@@ -67,7 +67,8 @@ class TestBackground(unittest.TestCase):
         self.assertEqual(Background.lerp((0, 0, 0), (100, 50, 20), 1), (100, 50, 20))
 
     @given(colors, colors, st.floats(-1, 2))
-    def test_lerp_stays_between(self, a: tuple, b: tuple, t: float) -> None:
+    def test_lerp_stays_between(self, a: tuple[int, int, int], b: tuple[int, int, int],
+                                t: float) -> None:
         """The blend never goes outside the two colors (even with a bad t)."""
         mix = Background.lerp(a, b, t)
         for i in range(3):
