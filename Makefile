@@ -1,32 +1,43 @@
-TEST = pytest
-TEST_ARGS = -s --verbose --color=yes
+TEST = python -m pytest
+TEST_ARGS = -s --verbose --color=yes --import-mode=importlib --cov=. --cov-report=term-missing
 TYPE_CHECK = mypy --strict --allow-untyped-decorators --ignore-missing-imports
 STYLE_CHECK = flake8
-COVERAGE = python -m pytest
-ASSIGNMENT = ./assignments
+SECURITY_CHECK = bandit
+PROJECT = FinalProject
 
 .PHONY: all
-all: check-style check-type run-test clean
+all: check-style check-type check-security test clean
 	@echo "All checks passed"
 
 .PHONY: check-type
 check-type:
-	@echo "FIXME"
+	@echo "Running type checking..."
+	$(TYPE_CHECK) $(PROJECT)
 
 .PHONY: check-style
 check-style:
-	@echo "FIXME"
+	@echo "Running style checking..."
+	$(STYLE_CHECK) $(PROJECT)
 
-# discover and run all tests
-.PHONY: run-test
-run-test:
-	@echo "FIXME"
+.PHONY: check-security
+check-security:
+ifeq ($(shell which bandit), )
+	@echo "bandit not found. Installing bandit..."
+	pip install bandit
+endif
+	@echo "Running security check with Bandit..."
+	bandit -r $(PROJECT)/src
+
+.PHONY: test
+test:
+	@echo "Running tests with coverage..."
+	PYTHONPATH=$(PROJECT):$(PROJECT)/src $(TEST) $(TEST_ARGS) $(PROJECT)/tests
 
 .PHONY: clean
 clean:
-	# remove all caches recursively
-	rm -rf `find . -type d -name __pycache__` # remove all pycache
-	rm -rf `find . -type d -name .pytest_cache` # remove all pytest cache
-	rm -rf `find . -type d -name .mypy_cache` # remove all mypy cache
-	rm -rf `find . -type d -name .hypothesis` # remove all hypothesis cache
-	rm -rf `find . -name .coverage` # remove all coverage cache 
+	rm -rf `find . -type d -name __pycache__`
+	rm -rf `find . -type d -name .pytest_cache`
+	rm -rf `find . -type d -name .mypy_cache`
+	rm -rf `find . -name .hypothesis`
+	rm -rf `find . -name .coverage`
+	rm -rf `find . -type d -name htmlcov`
