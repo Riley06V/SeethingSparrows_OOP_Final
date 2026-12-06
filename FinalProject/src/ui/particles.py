@@ -83,7 +83,8 @@ class ParticleSystem:
 
     def __init__(self, rng: random.Random | None = None) -> None:
         """rng can be given a seed so tests are repeatable."""
-        self.__rng: random.Random = rng if rng is not None else random.Random()
+        # plain random is fine here, it only picks how the debris looks (not security)
+        self.__rng: random.Random = rng if rng is not None else random.Random()  # nosec B311
         self.__particles: list[Particle] = []
 
     @property
