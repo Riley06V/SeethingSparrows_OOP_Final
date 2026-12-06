@@ -49,7 +49,7 @@ create-doc-folder:
 
 .PHONY: create-docs
 create-docs: create-doc-folder
-	pdoc --output-dir $(DOCS)/code-docs$(SRC_FILES)
+	pdoc --output-dir $(DOCS)/code-docs $(SRC_FILES)
 	@echo "html docs created and saved in $(DOCS)/code-docs"
 
 .PHONY: create-uml
@@ -63,9 +63,8 @@ ifeq ($(wildcard ~/plantuml.jar), )
 	sudo apt install graphviz
 endif
 	@echo "Creating UML diagrams..."
-	@for umlfile in $(UMLFILES); do \
-		echo "Processing $$umlfile..."; \
-		java -jar ~/plantuml.jar $$umlfile; \
+	@for umlfile in $(UMLFILES); do \ 		echo "Processing $$umlfile..."; \
+		$(PLANTUML) $$umlfile; \
 	done
 	@echo "UML diagrams created and saved in uml folder"
 
