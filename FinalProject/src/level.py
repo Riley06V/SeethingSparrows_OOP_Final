@@ -33,6 +33,9 @@ class Level:
         self.cats = cat_list
         self.space = space
         self.shape_to_obj: dict[pymunk.Shape, Object] = {}
+        for object in self.objects + self.cats:
+            if object.physics_shape is not None:
+                self.shape_to_obj[object.physics_shape] = object
         self.space.on_collision(post_solve=self._handle_collision)
 
     def add_block(self, block: Block) -> None:
