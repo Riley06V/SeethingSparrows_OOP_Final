@@ -4,11 +4,9 @@ from objects import Block, Cat, BasicBird, FastBird, Bird
 from typing import Any
 import pymunk
 
-"""level numbern is the parameter
+__author__ = "Jason Bryant"
 
-if level number equal __ return instance of level with attributes
-
-may use nested dictonaries"""
+"""level constant dictionaries that the factory uses to make levels"""
 
 LEVEL_1 = {
     "blocks": [
@@ -242,6 +240,7 @@ LEVEL_7 = {
 
 class Factory:
 
+    """LEVELS here is a list of all levels that the factory can make"""
     LEVELS: dict[int, dict[str, Any]] = {
         1: LEVEL_1,
         2: LEVEL_2,
@@ -252,10 +251,10 @@ class Factory:
         7: LEVEL_7
     }
 
-    """level parameters are self, object_list, score, bird_q, pig_list"""
     @classmethod
     def create_level(self, space: pymunk.Space, number: int) -> Level:
-        # number = input("enter level number")
+        """takes a number input then steps through
+        that dictionary and makes that level then returns it"""
 
         if number not in self.LEVELS:
             raise ValueError(f"level number {number} does not exist")

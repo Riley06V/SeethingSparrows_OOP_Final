@@ -4,6 +4,7 @@ import typing
 import pymunk
 import pygame
 
+__author__ = "Jason Bryant"
 # For the observer design pattern for bird, e.g. Riley's Bird Poof
 BirdListener = typing.Callable[[Bird], None]
 
@@ -55,11 +56,14 @@ class Level:
             self.shape_to_obj[cat.physics_shape] = cat
 
     def create_slingshot(self) -> Slingshot:
-
+        """creates a new instance of slingshot
+        for the next bird to be launched from"""
         new_sling = Slingshot(self.space, self.current_bird(), *self.slingshot_position)
         return new_sling
 
     def handle_level_event(self, event: pygame.event.Event) -> None:
+        """handles events that can take place during gameplay
+        such as ability use and slingshot use"""
         if self.slingshot is None:
             return
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.slingshot.launched:
@@ -68,11 +72,13 @@ class Level:
         self.slingshot.handle_event(event)
 
     def current_bird(self) -> Bird:
+        """returns the bird that is currently in use not sure if this is used anywhere though"""
         if self.bird_index < len(self.birds):
             return self.birds[self.bird_index]
         raise IndexError("No birds left in level")
 
     def get_next_bird(self) -> Bird | None:
+        """returns the next bird in the sequence to be launched"""
         self.bird_index += 1
         if self.bird_index < len(self.birds):
             return self.birds[self.bird_index]
@@ -81,9 +87,11 @@ class Level:
             return None
 
     def birds_left(self) -> int:
+        """returns number of birds left, useful for dertermining terminal state"""
         return max(0, len(self.birds) - self.bird_index - 1)
 
     def bird_done(self) -> bool:
+        """returns a bool determining whether or not the bird should be despawned"""
         if self.slingshot is None or not self.slingshot.launched:
             return False
         return self.slingshot.bird.body.is_sleeping or self.flight_time >= self.MAX_FLIGHT
@@ -102,6 +110,7 @@ class Level:
         self.retire_listeners.append(listener)
 
     def load_next_bird(self) -> Slingshot:
+        """reset bird values and index to next bird then create a new slingshot with that bird"""
         self.bird_index += 1
         self.flight_time = 0.0
         self.slingshot = self.create_slingshot()
@@ -109,9 +118,7 @@ class Level:
 
     def _handle_collision(self, arbiter: pymunk.Arbiter,
                           space: pymunk.Space, _data: typing.Any) -> None:
-
-        # if not any(bird.launched for bird in self.birds):
-        #     return
+        """pymunk stuff to handle collision calculation and deal damage based off of impact"""
         impulse = arbiter.total_impulse.length
         if impulse < self.IMPACT_THRESHOLD:
             return
@@ -131,20 +138,24 @@ class Level:
                     space.add_post_step_callback(self._remove_object, obj)
 
     def level_update(self, dt: float) -> None:
-
+        """updates flight time during the level
+        which determines if a bird should despawn yet or not"""
         if self.slingshot is None or not self.slingshot.launched:
             return None
         self.flight_time += dt
 
-    def _remove_object(self, space: pymunk.Space, obj: Object) -> None:
+    @staticmethod
+    def _remove_object(space: pymunk.Space, obj: Object) -> None:
+        """removes the desired object from the space"""
         if obj.body in space.bodies and obj.physics_shape is not None:
             space.remove(obj.body, obj.physics_shape)
 
     def all_cats_dead(self) -> bool:
-
+        """returns a bool that determines win condition"""
         return all(cat.body not in self.space.bodies for cat in self.cats)
 
     def check_loss(self) -> bool | None:
+        """checks if a terminal state has been reached"""
         if self.bird_index >= len(self.birds) and not self.all_cats_dead():
             print("you have lost")
             return True
@@ -155,7 +166,7 @@ class Level:
             return None
 
     def reset_stuff(self) -> None:
-
+        """resets all level attributes and objects"""
         self.score = 0
         self.flight_time = 0.0
         self.bird_index = 0
@@ -175,7 +186,7 @@ class Level:
                 self.space.remove(bird.body, bird.physics_shape)
 
     def draw_level(self, screen: pygame.Surface) -> None:
-
+        """draws all the level components into pygame"""
         if self.slingshot is not None:
             self.slingshot.draw_back(screen)
             self.slingshot.draw_bands(screen)
