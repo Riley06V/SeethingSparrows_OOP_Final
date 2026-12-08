@@ -15,6 +15,7 @@ from slingshot import Slingshot
 __author__ = "Jason Bryant"
 __date__ = "2026/12/08"
 
+
 def _fake_load(_path: str) -> MagicMock:
     """Return a mock image whose convert_alpha() yields a real Surface."""
     mock_img = MagicMock()
