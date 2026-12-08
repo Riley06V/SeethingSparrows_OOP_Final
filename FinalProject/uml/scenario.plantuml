@@ -1,35 +1,114 @@
+
 @startuml scenario
-' Seething Sparrows - Scenario View (4+1)
-' 
 title Seething Sparrows — Scenario View
 
 actor User
 participant "Game" as Game
-participant "Level Generator" as Level
-participant "Collision Handler" as Collisions
-participant "Ball\n(Object)" as Bird
-participant "Pymunk Space" as Space
+participant "Main Menu" as Menu
+participant "Level Selection" as Select
+participant "Playing Screen" as Playing
+participant "Level Factory" as Factory
+participant "Level" as Level
+participant "Pymunk Space" as Physics
+participant "Pause Screen" as Pause
+participant "End Screen" as End
+participant "Bird Poof Observer" as Poof
 
-User -> Game: Initializes game
-Game -> Level: Request first level
-Level --> Game: Yield level entities
+== Main Menu ==
 
-loop Level (Goal: 10-15)
-    User -> Game: Drag & release slingshot
-    Game -> Bird: Apply impulse from slingshot
-    Bird -> Space: Update physics on bird
+User -> Game: Launch program
+Game -> Menu: Display main menu
 
-    loop Game Loop (60 FPS)
-        Game -> Space: Move forward one frame
-        Space --> Collisions: Detect collision
-        Collisions -> Bird: Update velocity and position
-        Collisions -> Game: Update score and check win
-        Game --> User: Render next frame
+alt Play
+    User -> Menu: Select Play
+    Menu -> Game: Start Level 1
+else Select Levels
+    User -> Menu: Select Levels
+    Game -> Select: Display levels
+    User -> Select: Choose a level
+    Select -> Game: Start selected level
+else Quit
+    User -> Menu: Select Quit
+    Menu -> Game: Exit program
+end
+
+== Level Setup ==
+
+Game -> Playing: Create playing screen
+Playing -> Factory: Create level
+Factory -> Level: Build level objects
+Factory --> Playing: Return level
+Playing -> Poof: Register bird retirement listener
+
+== Gameplay ==
+
+loop While level is active
+    User -> Playing: Aim and launch bird
+    Playing -> Level: Handle slingshot input
+    Level -> Physics: Simulate bird and object movement
+
+    opt Bird has an ability
+        User -> Playing: Activate ability
+        Playing -> Level: Use bird ability
     end
 
-    User -> Game: Selects next level or retry
-    Game -> Level: Request next level
-    Level --> Game: Yield level entities
+    opt Pause (Esc or on-screen button)
+        User -> Playing: Pause game
+        Playing -> Game: Display pause screen
+        Game -> Pause: Show pause options
+        alt Resume
+            User -> Pause: Resume
+            Pause -> Game: Return to gameplay
+        else Restart
+            User -> Pause: Restart
+            Pause -> Playing: Reset level
+        else Main Menu
+            User -> Pause: Main Menu
+            Pause -> Game: Return to main menu
+        else Quit
+            User -> Pause: Quit Game
+            Pause -> Game: Exit program
+        end
+    end
+
+    opt Reset (R or on-screen button)
+        User -> Playing: Reset level
+        Playing -> Level: Restore initial state
+    end
+
+    Physics -> Level: Report collisions
+    Level -> Level: Apply damage and update score
+
+    alt Bird finishes its flight
+        Playing -> Level: Retire bird
+        Level -> Poof: Notify observer
+        Poof -> Playing: Create bird poof effect
+
+        alt All cats eliminated
+            Playing -> Game: Record stars
+            Playing -> Game: Display cleared screen
+            Game -> End: Show score and stars
+            alt Next Level
+                User -> End: Play next level
+                End -> Game: Start next level
+            else Main Menu
+                User -> End: Return to main menu
+                End -> Game: Show main menu
+            end
+        else Birds remain
+            Level -> Level: Load next bird
+        else No birds remain
+            Playing -> Game: Display failed screen
+            Game -> End: Show failure options
+            alt Retry
+                User -> End: Retry level
+                End -> Playing: Reset level
+            else Main Menu
+                User -> End: Return to main menu
+                End -> Game: Show main menu
+            end
+        end
+    end
 end
 
 @enduml

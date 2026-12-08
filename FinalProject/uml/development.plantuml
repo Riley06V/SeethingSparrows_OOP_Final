@@ -3,27 +3,85 @@
 title Seething Sparrows — Development View
 
 package "src/" {
-    [main.py] --> [game.py] : initializes singleton game
-    [game.py] --> [level_generator.py] : uses iterator pattern
-    [game.py] --> [collision_handler.py] : processes collisions and slingshot
-    [level_generator.py] --> [objects.py] : uses factory pattern for entities
-    [collision_handler.py] --> [objects.py] : updates object states
-}
+    component "main.py" as Main
+    component "game.py" as Game
+    component "level.py" as Level
+    component "level_factory.py" as Factory
+    component "objects.py" as Objects
+    component "slingshot.py" as Slingshot
+    package "ui/" as UI
 
-package "tests/" {
-    [Unit & Mock Tests] --> [src/] : tests modules
-    [Property-Based Tests] --> [src/] : tests using hypothesis
+    Main --> Game : starts game
+
+    Game --> UI : manages screens
+    UI --> Factory : creates levels
+    UI --> Level : manages gameplay
+    UI --> Slingshot : handles bird launching
+    UI --> Objects : uses game entities
+
+    Factory --> Level : constructs levels
+    Factory --> Objects : creates game entities
+
+    Level --> Objects : manages entities
+    Level --> Slingshot : manages current slingshot
+    Slingshot --> Objects : uses Bird
+
+    note right of Game
+        **Singleton Pattern**
+        Ensures only one Game instance
+        manages the window and screen stack.
+    end note
+
+    note right of Factory
+       **Factory Pattern**
+        Creates levels and their
+        corresponding game entities.
+    end note
+
+    note right of Level
+        **Observer Pattern**
+        Notifies registered listeners
+        when a bird is retired.
+    end note
+
+    note right of Objects
+        **Inheritance / Polymorphism**
+        Shared base classes support
+        specialized game entities.
+
+        **Mixin**
+        Damageable provides shared
+        damage functionality to blocks
+        and cats.
+    end note
+
+    note right of UI
+        **State Pattern**
+        Different screen classes represent
+        different states of the game.
+
+        **Template Method**
+        Screen defines the common
+        input, update, and draw sequence.
+
+        **Decorator Pattern**
+        Button decorators add behavior
+        to existing clickable buttons.
+    end note
 }
 
 package "External Libraries" {
-    [pygame]
-    [pymunk]
-    [hypothesis]
+    component "Pygame" as Pygame
+    component "Pymunk" as Pymunk
 }
 
-[game.py] --> [pygame] : manages loop, window & rendering
-[objects.py] --> [pymunk] : wraps pymunk bodies & shapes
-[collision_handler.py] --> [pymunk] : handles physics collisions & space
-[Property-Based Tests] --> [hypothesis] : state and input testing
+Game --> Pygame : window and game loop
+UI --> Pygame : input and rendering
+Objects --> Pygame : images and surfaces
+Objects --> Pymunk : physics bodies and shapes
+Slingshot --> Pymunk : bird physics
+Level --> Pymunk : physics space and collisions
+Factory --> Pymunk : creates physics entities
+UI --> Pymunk : physics simulation
 
 @enduml
