@@ -275,3 +275,11 @@ def test_cat_sizes_and_reset(size: str) -> None:
     cat.reset()
     assert not cat.is_destroyed
     assert cat.health == 50
+
+
+def test_object_add_to_space_without_shape_raises() -> None:
+    """add_to_space raises RuntimeError when physics_shape is None."""
+    space = pymunk.Space()
+    obj = Object(space, "basic_bird", mass=1.0)
+    with pytest.raises(RuntimeError, match="without a physics shape"):
+        obj.add_to_space()

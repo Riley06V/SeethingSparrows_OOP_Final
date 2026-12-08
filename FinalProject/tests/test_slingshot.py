@@ -228,3 +228,11 @@ def test_draw_trajectory_branches() -> None:
         bird.body.position = sling.bird_position + (-80, 80)
         sling.draw_trajectory(screen)
         assert mock_circle.call_count == 19
+
+
+def test_remove_bird_from_space_without_shape_raises() -> None:
+    """remove_bird_from_space raises RuntimeError when bird has no physics shape."""
+    _space, bird, sling = _make_slingshot()
+    bird.physics_shape = None
+    with pytest.raises(RuntimeError, match="does not have a physics shape"):
+        sling.remove_bird_from_space()
