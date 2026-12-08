@@ -29,8 +29,6 @@ class Slingshot:
 
         # Bird's resting position relative to the slingshot.
         self.bird_offset: pymunk.Vec2d = pymunk.Vec2d(-15, 50)
-
-        self.position: pymunk.Vec2d = pymunk.Vec2d(x, y)
         self.bird_position: pymunk.Vec2d = self.position + self.bird_offset
 
         self.bird.body.position = self.bird_position
@@ -53,7 +51,7 @@ class Slingshot:
 
         # Remove bird from physics until it is launched
         if self.in_space:
-            self.space.remove(self.bird.body, self.bird.physics_shape)
+            self.remove_bird_from_space()
             self.in_space = False
 
         # Load slingshot images
@@ -99,6 +97,14 @@ class Slingshot:
                 # Update bird position
                 self.bird.body.position = self.bird_position + pull
 
+    def remove_bird_from_space(self) -> None:
+        """Remove the bird's body and shape from the physics space."""
+
+        if self.bird.physics_shape is None:
+            raise RuntimeError("Bird does not have a physics shape.")
+
+        self.space.remove(self.bird.body, self.bird.physics_shape)
+
     def launch(self) -> None:
         """Launch the bird in the opposite direction of the pull."""
 
@@ -114,7 +120,7 @@ class Slingshot:
         velocity = direction * self.launch_multiplier
 
         # Let the bird handle its own launch
-        if self.bird.launch(velocity):
+        if self.bird.launch((velocity.x, velocity.y)):
             self.in_space = True
             self.launched = True
 
@@ -123,7 +129,7 @@ class Slingshot:
 
         # Remove bird from physics
         if self.in_space:
-            self.space.remove(self.bird.body, self.bird.physics_shape)
+            self.remove_bird_from_space()
             self.in_space = False
 
         self.dragging = False
@@ -135,7 +141,7 @@ class Slingshot:
         image_rect = self.back_image.get_rect()
 
         # Align bottom of base with ground
-        image_rect.midbottom = (self.position.x, self.ground_y)
+        image_rect.midbottom = (round(self.position.x), round(self.ground_y))
 
         screen.blit(self.back_image, image_rect)
 
@@ -146,7 +152,7 @@ class Slingshot:
         x_offset = -31.0
         y_offset = -5.0
         image_rect = self.back_image.get_rect()
-        image_rect.midbottom = (self.position.x + x_offset, self.ground_y + y_offset)
+        image_rect.midbottom = (round(self.position.x + x_offset), round(self.ground_y + y_offset))
 
         screen.blit(self.front_image, image_rect.topleft)
 

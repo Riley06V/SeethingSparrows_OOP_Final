@@ -103,6 +103,7 @@ class Level:
         """Telling listener's of bird, that bird is removed from physics"""
         if self.slingshot is None:
             return
+        self._remove_object(self.space, self.slingshot.bird)  # bird out of physics
         self.flight_time = 0.0
         for listener in self.retire_listeners:
             listener(self.slingshot.bird)

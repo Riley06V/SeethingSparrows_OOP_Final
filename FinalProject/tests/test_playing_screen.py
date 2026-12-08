@@ -36,7 +36,7 @@ class TestPlayingScreen(unittest.TestCase):
 
     def launch(self) -> None:
         """Drag the bird back and let go."""
-        x, y = PlayingScreen.SLING_POS
+        x, y = self.screen.slingshot.bird_position
         self.screen.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=(x, y), button=1))
         self.screen.handle_event(pygame.event.Event(pygame.MOUSEMOTION, pos=(x - 60, y + 40)))
         self.screen.handle_event(pygame.event.Event(pygame.MOUSEBUTTONUP, pos=(x - 60, y + 40),
@@ -47,7 +47,7 @@ class TestPlayingScreen(unittest.TestCase):
         self.assertEqual(self.screen.level_number, 1)
         self.assertGreater(len(self.screen.level.birds), 0)
         self.assertGreater(len(self.screen.level.objects), 0)
-        self.assertGreater(len(self.screen.level.pigs), 0)
+        self.assertGreater(len(self.screen.level.cats), 0)
         self.assertIs(self.screen.slingshot.bird, self.screen.level.birds[0])
 
     def test_missing_level(self) -> None:
@@ -126,20 +126,23 @@ class TestPlayingScreen(unittest.TestCase):
         self.bird_stops(cats_dead=True)
         self.screen.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_r))
         self.assertIs(self.screen.slingshot.bird, self.screen.level.birds[0])
-        self.assertEqual(self.screen.slingshot.bird.body.position, PlayingScreen.SLING_POS)
+        self.assertEqual(
+            self.screen.slingshot.bird.body.position,
+            self.screen.slingshot.bird_position,
+        )
         self.assertFalse(self.screen.slingshot.launched)
         self.assertFalse(self.screen.finished)
         self.assertEqual(self.screen.level.bird_index, 0)
 
     def test_score_follows_level(self) -> None:
         """The top-right score shows Jason's level score after each update."""
-        self.screen.level.score = 600.0
+        self.screen.level.score = 600
         self.screen.update(0.016)
         self.assertEqual(self.screen.score_board.score, 600)
 
     def test_restart_resets_score(self) -> None:
         """Restarting puts the score back to 0."""
-        self.screen.level.score = 600.0
+        self.screen.level.score = 600
         self.screen.update(0.016)
         self.screen.restart()
         self.assertEqual(self.screen.score_board.score, 0)
@@ -190,13 +193,13 @@ class TestPlayingScreen(unittest.TestCase):
 
     def test_damage_makes_particles(self) -> None:
         """Hurting a cat makes debris fly."""
-        self.screen.level.pigs[0].take_damage(50)
+        self.screen.level.cats[0].take_damage(50)
         self.screen.update(0.016)
         self.assertGreater(len(self.screen.particles.particles), 0)
 
     def test_restart_clears_particles(self) -> None:
         """Restarting removes the debris and doesn't count the heal as damage."""
-        self.screen.level.pigs[0].take_damage(50)
+        self.screen.level.cats[0].take_damage(50)
         self.screen.update(0.016)
         self.screen.restart()
         self.screen.update(0.016)
@@ -234,7 +237,10 @@ class TestPlayingScreen(unittest.TestCase):
         self.screen.update(0.05)
         self.click(RESET_SPOT)
         self.assertFalse(self.screen.slingshot.launched)
-        self.assertEqual(self.screen.slingshot.bird.body.position, PlayingScreen.SLING_POS)
+        self.assertEqual(
+            self.screen.slingshot.bird.body.position,
+            self.screen.slingshot.bird_position,
+        )
 
     def test_press_on_hud_doesnt_aim(self) -> None:
         """Pressing on a HUD button and dragging off doesn't grab the bird."""

@@ -135,7 +135,7 @@ class TestScreen(unittest.TestCase):
 
     def test_not_overlay_by_default(self) -> None:
         """Normal screens aren't overlays."""
-        self.assertFalse(Screen.is_overlay.fget(FakeScreen(MagicMock())))
+        self.assertFalse(super(FakeScreen, FakeScreen(MagicMock())).is_overlay)
 
 
 if __name__ == "__main__":  # pragma: no cover
