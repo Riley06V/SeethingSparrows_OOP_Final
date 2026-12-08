@@ -1,116 +1,316 @@
 @startuml
 skinparam classAttributeIconSize 0
 skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
 hide circle
 
+' =========================
+' CORE GAME & LEVEL ENGINE
+' =========================
+package "Core Engine" {
+    class Game <<Singleton>> {
+        - {static} _instance: Game | None
+        - __surface: Surface
+        - __clock: Clock
+        - __stack: list[Screen]
+        - __running: bool
+        - __best_stars: dict[int, int]
+        + {static} reset_instance(): void
+        + push(screen: Screen): void
+        + pop(): Screen
+        + replace(screen: Screen): void
+        + show_main_menu(): void
+        + show_level_select(): void
+        + start_level(level: int): void
+        + best_stars(level: int): int
+        + record_stars(level: int, stars: int): void
+        + step(events: list, dt: float): void
+        + run(): void
+    }
 
-' --- Core Controllers (Lines 3-8) ---
-class Game {
-    - state: GameState
-    - slingshot: Slingshot
-    - level_generator: LevelGenerator
-    - physics_handler: PhysicsHandler
-    + update_pygame(): void
-    + check_state(): void
-    + render(): void
+    class Factory <<Factory>> {
+        + {static} LEVELS: dict[int, dict[str, Any]]
+        + {static} create_level(space: Space, number: int): Level
+    }
+
+    class Level <<Observer Subject>> {
+        + {static} IMPACT_THRESHOLD: float
+        + {static} DAMAGE_SCALE: float
+        + {static} MAX_FLIGHT: float
+        + space: Space
+        + slingshot: Slingshot | None
+        + objects: list[Block]
+        + birds: list[Bird]
+        + cats: list[Cat]
+        + score: int
+        + bird_index: int
+        + flight_time: float
+        + retire_listeners: list[BirdListener]
+        + add_block(block: Block): void
+        + add_bird(bird: Bird): void
+        + add_cat(cat: Cat): void
+        + create_slingshot(): Slingshot
+        + handle_level_event(event: Event): void
+        + current_bird(): Bird
+        + birds_left(): int
+        + bird_done(): bool
+        + retire_bird(): void
+        + on_bird_retired(listener: BirdListener): void
+        + load_next_bird(): Slingshot
+        + level_update(dt: float): void
+        + all_cats_dead(): bool
+        + reset_stuff(): void
+        + draw_level(screen: Surface): void
+        - _handle_collision(arbiter: Arbiter, space: Space): void
+        - {static} _remove_object(space: Space, obj: Object): void
+    }
+
+    class Slingshot {
+        + space: Space
+        + bird: Bird
+        + position: Vec2d
+        + bird_position: Vec2d
+        + max_drag: float
+        + launch_multiplier: float
+        + dragging: bool
+        + launched: bool
+        + in_space: bool
+        + handle_event(event: Event): void
+        + launch(): void
+        + reset(): void
+        + draw_back(screen: Surface): void
+        + draw_front(screen: Surface): void
+        + draw_bands(screen: Surface): void
+        + draw_trajectory(screen: Surface): void
+    }
 }
 
-class Slingshot {
-    - max_radius: float
-    - appearance: png
-    - loaded_bird: Bird
-    + drag(): void
-    + release(): void
+' =========================
+' GAME OBJECTS (PYMUNK)
+' =========================
+package "Game Objects" {
+    class Object {
+        # {static} _loaded_assets: dict[str, Surface]
+        + mass: float
+        + space: Space
+        + body: Body
+        + physics_shape: Shape | None
+        + current_image: Surface | None
+        + get_asset(name: str): Surface
+        + set_images(surface: Surface, damaged: Surface | None): void
+        + get_initial_state(): void
+        + add_to_space(): void
+        + reset(): void
+        + draw(screen: Surface): void
+    }
+
+    class Damageable <<Mixin>> {
+        + max_health: float
+        + health: float
+        + resistance: float
+        + points: int
+        + is_destroyed: bool
+        + take_damage(amount: float): float
+        + update_image(): void
+        + reset_damage(): void
+    }
+
+    class Ball {
+        + radius: float
+        + bounce: float
+    }
+
+    class Bird {
+        + launched: bool
+        + ability_used: bool
+        + launch(velocity: tuple | None): bool
+        + use_ability(): bool
+        + reset(): void
+    }
+
+    class BasicBird
+
+    class FastBird {
+        + speed_multiplier: float
+        + use_ability(): bool
+    }
+
+    class Cat {
+        + reset(): void
+    }
+
+    class Block {
+        + {static} MATERIALS: dict[str, dict[str, float]]
+        + {static} SHAPES: dict[str, tuple[int, int]]
+        + material: str
+        + shape: str
+        + dimensions: tuple[int, int]
+        + width: int
+        + height: int
+        + choose_material(material: str): dict[str, float]
+        + choose_shape(shape: str): tuple[int, int]
+        + reset(): void
+    }
 }
 
-class Object {
+' =========================
+' SCREENS (STATE / TEMPLATE)
+' =========================
+package "UI & Screens" {
+    abstract class Screen <<State / Template Method>> {
+        - __game: Game
+        + is_overlay: bool
+        + frame(events: list, dt: float, surface: Surface): void
+        + {abstract} handle_event(event: Event): void
+        + {abstract} update(dt: float): void
+        + {abstract} draw(surface: Surface): void
+    }
 
-    - velocity: vector
-    - mass: float
-    - position: vector
-    - space: pymunk_space
-    - surface: screen
-    
-    
+    class PlayingScreen {
+        - __level_number: int
+        - __space: Space
+        - __level: Level
+        - __hud: Hud
+        - __score_board: ScoreBoard
+        - __particles: ParticleSystem
+        - __damage: DamageWatcher
+        - __finished: bool
+        + pause(): void
+        + restart(): void
+        + handle_event(event: Event): void
+        + update(dt: float): void
+        + draw(surface: Surface): void
+    }
+
+    class MainMenuScreen
+    class LevelSelectScreen
+    class PauseScreen
+    class LevelClearedScreen
+    class LevelFailedScreen
 }
 
-class Ball {
+' =========================
+' HUD, BUTTONS & VFX
+' =========================
+package "HUD, Buttons & Particles" {
+    abstract class Clickable <<Component>> {
+        + {abstract} handle_event(event: Event): bool
+        + {abstract} click(): void
+        + {abstract} contains(pos: tuple): bool
+        + {abstract} draw(screen: Surface, scale: float, sink: int): void
+    }
 
-    -radius: float
-    -elasticity: float
+    class Button {
+        - __rect: Rect
+        - __label: str
+        - __on_click: Action
+        + handle_event(event: Event): bool
+        + click(): void
+        + draw(screen: Surface, scale: float, sink: int): void
+    }
+
+    class IconButton {
+        - __icon: str
+        + draw(screen: Surface, scale: float, sink: int): void
+    }
+
+    class HoverGrow <<Decorator>>
+    class PressDown <<Decorator>>
+
+    class Hud {
+        - __buttons: list[Clickable]
+        + handle_event(event: Event): bool
+        + covers(pos: tuple): bool
+        + draw(screen: Surface): void
+    }
+
+    class ScoreBoard {
+        - __score: int
+        + set_score(score: float): void
+        + draw(screen: Surface): void
+    }
+
+    class DamageWatcher <<Observer Subject>> {
+        - __things: list[Damageable]
+        - __listeners: list[DamageListener]
+        + subscribe(listener: DamageListener): void
+        + check(): void
+        + reset(): void
+    }
+
+    class ParticleSystem <<Observer>> {
+        - __particles: list[Particle]
+        + burst(pos: tuple, color: Color, count: int): void
+        + on_damage(thing: Damageable, amount: float, destroyed: bool): void
+        + update(dt: float): void
+        + clear(): void
+        + draw(surface: Surface): void
+    }
+
+    class Particle {
+        + x: float
+        + y: float
+        + vx: float
+        + vy: float
+        + life: float
+        + color: Color
+        + size: float
+        + update(dt: float, gravity: float): void
+    }
 }
 
-class Bird {
-    
-    - ability: string
-    - is_ability_used: bool
-    - appearance: png
-    + trigger_ability(physics: PhysicsHandler): void
-}
+' =========================
+' RELATIONSHIPS
+' =========================
 
-class Pig {
-    - score: int
-    - hp: int
-    - image: png
+' Game & Screens
+Game "1" *-- "1..*" Screen : manages stack >
+Screen <|-- PlayingScreen
+Screen <|-- MainMenuScreen
+Screen <|-- LevelSelectScreen
+Screen <|-- PauseScreen
+Screen <|-- LevelClearedScreen
+Screen <|-- LevelFailedScreen
 
-}
+' PlayingScreen composition & Factory
+PlayingScreen ..> Factory : uses >
+Factory ..> Level : creates >
+PlayingScreen "1" *-- "1" Level
+PlayingScreen "1" *-- "1" Hud
+PlayingScreen "1" *-- "1" ScoreBoard
+PlayingScreen "1" *-- "1" ParticleSystem
+PlayingScreen "1" *-- "1" DamageWatcher
 
-class Rectangle {
+' Level, Slingshot & Objects
+Level "1" *-- "0..1" Slingshot
+Level "1" *-- "*" Block
+Level "1" *-- "*" Bird
+Level "1" *-- "*" Cat
+Slingshot "1" o-- "1" Bird : launches >
 
-    - size: vector
-}
-class Block {
-    - durability: int
-    - hp: int
-    - appearance: png
-    - width: float
-    - height: float
-}
-
-class LevelGenerator {
-    + "uses iterator pattern"
-    + generate_level(level_id: int): Level
-}
-
-class Level {
-    + "uses factory pattern"
-    - background: png
-    - score: int
-    - pigs_remaining: int
-    - birds_remaining: int
-    - objects: list[GameObject]
-}
-
-
-
-' --- Physics Engine (Lines 19-22) ---
-class PhysicsHandler {
-    + "will use pymunk"
-    
-    + resolve_collisions(): void
-}
-
-
-
-' Game Control Flow
-Game "1" *-- "1" LevelGenerator : controls >
-LevelGenerator "1" --> "1" Level : creates and iterates >
-Level "1" *-- "1" Slingshot : contains >
-Slingshot o-- Bird : contains instance of >
-
-' Physics Interactions
-Level "1" *-- "1" PhysicsHandler : uses >
-PhysicsHandler ..> Object : updates >
-Level *-- Object : contains >
-
-' Inheritance Tree
+' Object Inheritance
 Object <|-- Ball
-Object <|-- Rectangle
-
-
+Object <|-- Block
+Damageable <|-- Block
+Damageable <|-- Cat
 Ball <|-- Bird
-Ball <|-- Pig
-Rectangle <|-- Block
+Ball <|-- Cat
+Bird <|-- BasicBird
+Bird <|-- FastBird
 
+' Buttons (Decorator) & HUD
+Clickable <|-- Button
+Button <|-- IconButton
+Clickable <|-- HoverGrow
+Clickable <|-- PressDown
+HoverGrow o-- Clickable : wraps >
+PressDown o-- Clickable : wraps >
+Hud "1" *-- "2" Clickable
+
+' Particles (Observer)
+DamageWatcher "1" o-- "*" Damageable : watches >
+DamageWatcher ..> ParticleSystem : notifies >
+ParticleSystem "1" *-- "*" Particle
 
 @enduml
