@@ -209,6 +209,24 @@ The rubric is a PDF file inside of `FinalProject\grades`.
 - **Archivo Black:** The font is included at `FinalProject/assets/fonts/ArchivoBlack-Regular.ttf`. Its license and copyright information are included in `FinalProject/assets/fonts/OFL.txt`. The font is distributed under the SIL Open Font License 1.1 and is credited there to the Archivo Black Project Authors.
 - **Game assets:** The repository includes image assets and editable `.piskel` source files under `FinalProject/assets/` and `FinalProject/assets/source/` created by Riley. All except `background.png`, `SlingshotBack.png`, and `SlingshotFront.png` were individually created; these three files were provided by [Pymunk Tutorial](https://pymunk-tutorial.readthedocs.io/en/latest/bird/bird.html#first-program).
 
-## AI Usage Disclaimer
 
-(Fill this in)
+## AI Disclaimer
+
+### Riley Valdez
+**Tool used:** Claude (Anthropic)
+- Testing: Used AI to help with the creation of test cases to ensure 100% coverage
+- UML: Used for fixing the PlantUML code for the Physical and Process views
+- UI design: Picking color combinations that work well together for UI elements
+- Design patterns: Integrating the Observer pattern (`DamageWatcher` -> `ParticleSystem`, and `Level.on_bird_retired` -> feather poof)
+- Git Commands: Help with git commands and code review in order to avoid as many conflicts as possible
+
+All Sprites and art assets were made by hand in Piskel without AI
+
+### Mikel Kratzer
+**Tool used:** ChatGPT
+- Testing: Used AI to complete test cases for `test_level.py` and `test_level_factory.py` to ensure 100% coverage
+- UML: Used to explore Development and Scenario views, and explain all interactions so I could abridge them and make the UML diagrams
+- Troubleshooting: Used to provide guidance on difficult debugging and merge conflicts
+- All other contributions were done myself and through my own learning of object-oriented design and the new libraries pymunk and pygame
+
+### Jason Bryant
