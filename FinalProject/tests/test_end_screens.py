@@ -33,7 +33,7 @@ def click(card: Overlay, label: str) -> None:
             card.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos=pos, button=1))
             card.handle_event(pygame.event.Event(pygame.MOUSEBUTTONUP, pos=pos, button=1))
             return
-    raise AssertionError(f"no {label} button")
+    raise AssertionError(f"no {label} button")  # pragma: no cover
 
 
 def press(card: Overlay, key: int) -> None:
