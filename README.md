@@ -232,6 +232,7 @@ All Sprites and art assets were made by hand in Piskel without AI
 
 Level.py and all of its funcitons were written by me and anything I pulled from online or ai elsewhere was verified and checked to ensure I understood all of it and could trust the code
 that was pushed and made it to final release.
+
 ### Mikel Kratzer
 **Tool used:** ChatGPT
 - Testing: Used AI to complete test cases for `test_level.py` and `test_level_factory.py` to ensure 100% coverage
