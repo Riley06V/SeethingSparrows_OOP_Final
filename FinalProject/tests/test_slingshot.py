@@ -12,6 +12,9 @@ from hypothesis import strategies as st
 from objects import BasicBird, Object
 from slingshot import Slingshot
 
+__author__ = "Jason Bryant"
+__date__ = "2026/12/08"
+
 
 class TestSlingshot:
     """Tests for Slingshot initialization, input, launching, reset, and drawing."""
