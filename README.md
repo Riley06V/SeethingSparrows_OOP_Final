@@ -1,12 +1,14 @@
 # Seething Sparrows
 
 ## Abstract
-In this project, we will use object-oriented design to implement a homebrew version of the classic mobile game Angry Birds, which we call Seething Sparrows. Within the game, the user controls the trajectory of birds from a slingshot onto a pile of enemies (pigs) and blocks. Once all the pigs are destroyed in a level, the level is completed. The intention is to have multiple levels, each with a different design, which includes the organization and location of the blocks, the number of birds and pigs, and even the types of birds the user controls.
 
-This will be implemented in pygame, where we will build a custom physics engine to handle collisions between the birds, pigs, and blocks. Class inheritance will be useful to classify each object, whereby a parent class will hold each of the Block, Pig, and Bird child classes, which will each contain their own variants as well. By organizing the game objects this way, we allow flexibility through polymorphism and easy level design. Ultimately, this project highlights how object-oriented patterns simplify tracking game states and support easy level scalability within this 2D video game environment.
-##
-### Team Info
-**Members**
+Seething Sparrows is a homebrew take on the classic Angry Birds game, developed in Python using Pygame-CE and Pymunk. The player launches birds from a slingshot to damage structures and defeat enemies (cats). Once all the cats are destroyed in a level, the level is completed and your score is displayed. The game features seven levels, each with its own arrangement of blocks, enemies, and birds. Players progress by clearing levels and can earn up to three stars based on how many birds they have remaining.
+
+The project emphasizes object-oriented design taught throughout the semester. Inheritance and polymorphism organize shared behavior among game entities, while design patterns help manage gameplay and user interface components. These include the Singleton, Factory, Observer, State, Template Method, and Decorator patterns. Pymunk provides the physics simulation and collision handling, while Pygame-CE manages the game window, input, and rendering.
+
+## Team Information
+
+**Team Members**
 - Riley Valdez
 - Jason Bryant
 - Mikel Kratzer
@@ -103,13 +105,13 @@ Clear all cats to complete a level. Completing a level awards one star, with add
 
 Screenshots are saved in `FinalProject/screenshots/` and show manual testing, testing results, and various game states.
 
-![Main Menu](FinalProject/screenshots/Main%20Menu.png)
+![Main Menu](FinalProject/screenshots/gameplay_screenshots/Main%20Menu.png)
 
-![Level Selection](FinalProject/screenshots/Level%20Select.png)
+![Level Selection](FinalProject/screenshots/ui_screenshots/Level%20Select.png)
 
-![Gameplay](FinalProject/screenshots/Gameplay.png)
+![Gameplay](FinalProject/screenshots/gameplay_screenshots/Gameplay.png)`
 
-![Level Cleared](FinalProject/screenshots/Level%20Cleared.png)
+![Level Cleared](FinalProject/screenshots/ui_screenshots/Level%20Cleared.png)
 
 ## How to Test
 
@@ -170,12 +172,13 @@ The project uses several object-oriented principles and design patterns:
 
 ## Self-Assessment
 
-**Team Self-Grade:** 92/100
+**Team Self-Grade:** 92/100 (+5 bonus)
 
 **Justification:** Use of design patterns, fundamental OOD concepts, and modularity were the focus of the project. All individual contributions were meaningful, and all requirements have been met. However:
 - We deduct 5 points for a lack of preparation during the presentation, as our team did not prepare slides beforehand.
-- We deduct 2 points for communication issues and a lack of timeliness with regards to the core functionality of the project.
-- We deduct 1 point for not updating the UML diagrams from our original plan, for although 4+1 Views was utilized, they were difficult to explain.
+- We deduct 1 point for communication issues and a lack of timeliness with regards to the core functionality of the project.
+- We deduct 2 points for not updating the UML diagrams from our original plan, for although 4+1 Views was utilized, they were difficult to explain.
+The rubric is a PDF file inside of `FinalProject\grades`. 
 
 ## Sources
 
@@ -206,8 +209,10 @@ The project uses several object-oriented principles and design patterns:
 - **Archivo Black:** The font is included at `FinalProject/assets/fonts/ArchivoBlack-Regular.ttf`. Its license and copyright information are included in `FinalProject/assets/fonts/OFL.txt`. The font is distributed under the SIL Open Font License 1.1 and is credited there to the Archivo Black Project Authors.
 - **Game assets:** The repository includes image assets and editable `.piskel` source files under `FinalProject/assets/` and `FinalProject/assets/source/` created by Riley. All except `background.png`, `SlingshotBack.png`, and `SlingshotFront.png` were individually created; these three files were provided by [Pymunk Tutorial](https://pymunk-tutorial.readthedocs.io/en/latest/bird/bird.html#first-program).
 
-### Riley Valdez
 
+## AI Disclaimer
+
+### Riley Valdez
 **Tool used:** Claude (Anthropic)
 - Testing: Used AI to help with the creation of test cases to ensure 100% coverage
 - UML: Used for fixing the PlantUML code for the Physical and Process views
@@ -227,3 +232,9 @@ All Sprites and art assets were made by hand in Piskel without AI
 
 Level.py and all of its funcitons were written by me and anything I pulled from online or ai elsewhere was verified and checked to ensure I understood all of it and could trust the code
 that was pushed and made it to final release.
+### Mikel Kratzer
+**Tool used:** ChatGPT
+- Testing: Used AI to complete test cases for `test_level.py` and `test_level_factory.py` to ensure 100% coverage
+- UML: Used to explore Development and Scenario views, and explain all interactions so I could abridge them and make the UML diagrams
+- Troubleshooting: Used to provide guidance on difficult debugging and merge conflicts
+- All other contributions were done myself and through my own learning of object-oriented design and the new libraries pymunk and pygame
