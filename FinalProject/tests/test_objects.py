@@ -11,6 +11,9 @@ from hypothesis import strategies as st
 
 from objects import Ball, BasicBird, Block, Cat, Damageable, FastBird, Object
 
+__author__ = "Jason Bryant"
+__date__ = "2026/12/08"
+
 
 class TestObjects:
     """Tests for Object, Ball, Damageable, Block, Bird, and Cat."""

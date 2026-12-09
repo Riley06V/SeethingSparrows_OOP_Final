@@ -5,6 +5,7 @@ import pymunk
 import pygame
 
 __author__ = "Jason Bryant"
+__date__ = "2026/12/08"
 # For the observer design pattern for bird, e.g. Riley's Bird Poof
 BirdListener = typing.Callable[[Bird], None]
 
