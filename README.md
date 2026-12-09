@@ -208,6 +208,12 @@ The project uses several object-oriented principles and design patterns:
 - **Archivo Black:** The font is included at `FinalProject/assets/fonts/ArchivoBlack-Regular.ttf`. Its license and copyright information are included in `FinalProject/assets/fonts/OFL.txt`. The font is distributed under the SIL Open Font License 1.1 and is credited there to the Archivo Black Project Authors.
 - **Game assets:** The repository includes image assets and editable `.piskel` source files under `FinalProject/assets/` and `FinalProject/assets/source/` created by Riley. All except `background.png`, `SlingshotBack.png`, and `SlingshotFront.png` were individually created; these three files were provided by [Pymunk Tutorial](https://pymunk-tutorial.readthedocs.io/en/latest/bird/bird.html#first-program).
 
-## AI Usage Disclaimer
+### Riley Valdez
 
-(Fill this in)
+**Tool used:** Claude (Anthropic)
+- Testing: Used AI to help with the creation of test cases to ensure 100% coverage
+- UML: Used for fixing the PlantUML code for the Physical and Process views
+- UI design: Picking color combinations that work well together for UI elements
+- Design patterns: Integrating the Observer pattern (`DamageWatcher` -> `ParticleSystem`, and `Level.on_bird_retired` -> feather poof)
+
+All Sprites and art assets were made by hand in Piskel without AI
