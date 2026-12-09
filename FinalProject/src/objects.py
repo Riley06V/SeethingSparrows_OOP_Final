@@ -23,7 +23,7 @@ class PhysicsState(TypedDict):
 class Object:
     """Base class for all game objects."""
 
-    # Guarantees each image is loaded only once.
+    # Guarantees each image is only loaded once
     _loaded_assets: ClassVar[dict[str, pygame.Surface]] = {}
 
     def __init__(self,
@@ -173,7 +173,7 @@ class Object:
         self.body.force = pymunk.Vec2d(0, 0)
         self.body.torque = 0
 
-        # Restore the normal image. Damageable subclasses restore health too.
+        # Restore the normal image
         self.current_image = self.base_image
 
         # Wake body
@@ -337,7 +337,7 @@ class Block(Object, Damageable):
         self.dimensions: tuple[int, int] = self.choose_shape(self.shape)
         self.width, self.height = self.dimensions
 
-        # Determine the appropriate normal and damaged asset names.
+        # Determine the appropriate normal and damaged asset names
         if self.shape == "vertical_beam" or self.shape == "horizontal_beam":
             asset_shape = "beam"
         else:
@@ -351,7 +351,7 @@ class Block(Object, Damageable):
         mass = material_properties["density"] * area
         moment = pymunk.moment_for_box(mass, self.dimensions)
 
-        # Rotate the horizontal beam artwork for a vertical beam.
+        # Rotate the horizontal beam artwork for a vertical beam
         image_rotation = 90 if self.shape == "vertical_beam" else 0
 
         super().__init__(space, asset_name, mass, moment, damaged_asset_name,
@@ -366,7 +366,7 @@ class Block(Object, Damageable):
         self.body.position = pymunk.Vec2d(x, y)
         self.body.velocity = pymunk.Vec2d(v_x, v_y)
 
-        # Durability scales with the block's area.
+        # Durability scales with the block's area
         health = material_properties["durability"] * area / 2000
 
         Damageable.__init__(self, health, material_properties["resistance"], points)
@@ -481,7 +481,7 @@ class FastBird(Bird):
         if velocity.length == 0:
             return False
 
-        self.body.velocity = pymunk.Vec2d(
+        self.body.velocity = pymunk.Vec2d(  # multiply velocity by speed multiplier
             velocity.x * self.speed_multiplier,
             velocity.y * self.speed_multiplier
         )

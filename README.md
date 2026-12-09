@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Seething Sparrows is a homebrew take on the classic Angry Birds game, developed in Python using Pygame-CE and Pymunk. The player launches birds from a slingshot to damage structures and defeat enemies (cats). Once all the cats are destroyed in a level, the level is completed and your score is displayed. The game features seven levels, each with its own arrangement of blocks, enemies, and birds. Players progress by clearing levels and can earn up to three stars based on how many birds they have remaining.
+Seething Sparrows is a homebrew version of the classic mobile game Angry Birds, developed in Python using Pygame-CE and Pymunk. The player launches birds from a slingshot to damage structures and defeat enemies (cats). Once all the cats are destroyed in a level, the level is completed and your score is displayed. The game features seven levels, each with its own arrangement of blocks, enemies, and birds. Players progress by clearing levels and can earn up to three stars based on how many birds they have remaining.
 
 The project emphasizes object-oriented design taught throughout the semester. Inheritance and polymorphism organize shared behavior among game entities, while design patterns help manage gameplay and user interface components. These include the Singleton, Factory, Observer, State, Template Method, and Decorator patterns. Pymunk provides the physics simulation and collision handling, while Pygame-CE manages the game window, input, and rendering.
 
@@ -160,7 +160,7 @@ The project uses several object-oriented principles and design patterns:
 - Worked in early block prototyping in pymunk
 - Implemented game logic and factory pattern in level.py and level_factory.py
 - Developed the logic view uml diagram and plantuml
-- Maintained communication between my other group members and started the discord group chat that was used for the project
+- Maintained communication between my other group members and started the Discord group chat that was used for the project
 - Tested Mikel's files object.py and slingshot.py
 
 ### Mikel Kratzer
@@ -174,7 +174,7 @@ The project uses several object-oriented principles and design patterns:
 
 **Team Self-Grade:** 92/100 (+5 bonus)
 
-**Justification:** Use of design patterns, fundamental OOD concepts, and modularity were the focus of the project. All individual contributions were meaningful, and all requirements have been met. However:
+**Justification:** Use of design patterns, fundamental OOD concepts, and modularity were the focus of the project. All individual contributions were meaningful, and all requirements have been met. Discord was effectively used to track communication, and GitHub was used to create and assign issues. However:
 - We deduct 5 points for a lack of preparation during the presentation, as our team did not prepare slides beforehand.
 - We deduct 1 point for communication issues and a lack of timeliness with regards to the core functionality of the project.
 - We deduct 2 points for not updating the UML diagrams from our original plan, for although 4+1 Views was utilized, they were difficult to explain.
@@ -203,6 +203,7 @@ The rubric is a PDF file inside of `FinalProject\grades`.
 - [Designing a Button UI Module for Pygame](https://inventwithpython.com/blog/creating-a-button-ui-module-for-pygame.html)
 - [Pygame Buttons Tutorial](https://github.com/educ8s/Pygame-buttons-tutorial)
 - [Angry Bird Game Using Pygame by Geeks for Geeks](https://www.geeksforgeeks.org/python/angry-bird-game-using-pygame/)
+- [Catalog of Design Patterns by Refactoring Guru](https://refactoring.guru/design-patterns/catalog)
 
 ### Fonts and Assets
 
@@ -228,10 +229,9 @@ All Sprites and art assets were made by hand in Piskel without AI
 - UML: Used for writing and fixing the logical view plantuml code
 - Design Patterns: Prompted some for better understanding of the factory pattern and had some assistance in implementing it
 - Level 1 I made then using it as a template had Gemini generate the next levels to save on time and reduce tedious work
-- Used ai for help with git commands I was unfamiliar with during merge conflicts and similar issues, as well as general purpose debugging when I needed
+- Used AI for help with git commands I was unfamiliar with during merge conflicts and similar issues, as well as general purpose debugging when I needed
 
-Level.py and all of its funcitons were written by me and anything I pulled from online or ai elsewhere was verified and checked to ensure I understood all of it and could trust the code
-that was pushed and made it to final release.
+Level.py and all of its funcitons were written by me and anything I pulled from online or AI elsewhere was verified and checked to ensure I understood all of it and could trust the code that was pushed and made it to final release.
 
 ### Mikel Kratzer
 **Tool used:** ChatGPT
