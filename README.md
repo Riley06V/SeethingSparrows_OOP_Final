@@ -105,13 +105,13 @@ Clear all cats to complete a level. Completing a level awards one star, with add
 
 Screenshots are saved in `FinalProject/screenshots/` and show manual testing, testing results, and various game states.
 
-![Main Menu](FinalProject/screenshots/Main%20Menu.png)
+![Main Menu](FinalProject/screenshots/gameplay_screenshots/Main%20Menu.png)
 
-![Level Selection](FinalProject/screenshots/Level%20Select.png)
+![Level Selection](FinalProject/screenshots/ui_screenshots/Level%20Select.png)
 
-![Gameplay](FinalProject/screenshots/Gameplay.png)
+![Gameplay](FinalProject/screenshots/gameplay_screenshots/Gameplay.png)`
 
-![Level Cleared](FinalProject/screenshots/Level%20Cleared.png)
+![Level Cleared](FinalProject/screenshots/ui_screenshots/Level%20Cleared.png)
 
 ## How to Test
 
@@ -172,12 +172,13 @@ The project uses several object-oriented principles and design patterns:
 
 ## Self-Assessment
 
-**Team Self-Grade:** 92/100
+**Team Self-Grade:** 92/100 (+5 bonus)
 
 **Justification:** Use of design patterns, fundamental OOD concepts, and modularity were the focus of the project. All individual contributions were meaningful, and all requirements have been met. However:
 - We deduct 5 points for a lack of preparation during the presentation, as our team did not prepare slides beforehand.
-- We deduct 2 points for communication issues and a lack of timeliness with regards to the core functionality of the project.
-- We deduct 1 point for not updating the UML diagrams from our original plan, for although 4+1 Views was utilized, they were difficult to explain.
+- We deduct 1 point for communication issues and a lack of timeliness with regards to the core functionality of the project.
+- We deduct 2 points for not updating the UML diagrams from our original plan, for although 4+1 Views was utilized, they were difficult to explain.
+The rubric is a PDF file inside of `FinalProject\grades`. 
 
 ## Sources
 
