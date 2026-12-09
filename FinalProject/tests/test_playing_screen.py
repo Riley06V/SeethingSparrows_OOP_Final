@@ -56,6 +56,12 @@ class TestPlayingScreen(unittest.TestCase):
             with self.assertRaises(ValueError):
                 PlayingScreen(self.game, 99)
 
+    def test_no_slingshot(self) -> None:
+        """If the level has no slingshot, asking for it raises an error."""
+        self.screen.level.slingshot = None
+        with self.assertRaises(ValueError):
+            self.screen.slingshot
+
     def test_launch(self) -> None:
         """After launching, the bird is in the physics world and moves."""
         self.launch()

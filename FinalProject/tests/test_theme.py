@@ -44,6 +44,15 @@ class TestTheme(unittest.TestCase):
             self.assertIsInstance(theme.font(25), pygame.font.Font)
         theme.font.cache_clear()  # so other tests get the real font again
 
+    def test_font_turns_on_font_system(self) -> None:
+        """font() switches pygame's font system on if nobody did yet."""
+        theme.font.cache_clear()
+        with patch("pygame.font.get_init", return_value=False), \
+                patch("pygame.font.init") as init:
+            theme.font(25)
+        init.assert_called_once()
+        theme.font.cache_clear()
+
     def test_plain_text(self) -> None:
         """No outline means just the normal text size."""
         text = theme.outlined_text("HI", 30, theme.WHITE)

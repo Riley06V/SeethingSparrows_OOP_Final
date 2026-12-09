@@ -97,7 +97,7 @@ class TestPauseScreen(unittest.TestCase):
         for button in self.pause.buttons:
             if button.label == label:
                 return button.rect.center
-        raise AssertionError(f"no {label} button")
+        raise AssertionError(f"no {label} button")  # pragma: no cover
 
     def test_four_buttons(self) -> None:
         """Resume, Restart, Main menu, Quit game in that order."""
