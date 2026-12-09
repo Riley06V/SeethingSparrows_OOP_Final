@@ -215,5 +215,6 @@ The project uses several object-oriented principles and design patterns:
 - UML: Used for fixing the PlantUML code for the Physical and Process views
 - UI design: Picking color combinations that work well together for UI elements
 - Design patterns: Integrating the Observer pattern (`DamageWatcher` -> `ParticleSystem`, and `Level.on_bird_retired` -> feather poof)
+- Git Commands: Help with git commands and code review in order to avoid as many conflicts as possible
 
 All Sprites and art assets were made by hand in Piskel without AI
