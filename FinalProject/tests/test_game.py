@@ -110,6 +110,16 @@ class TestGame(unittest.TestCase):
         with patch("ui.playing_screen.PlayingScreen") as level:
             self.game.start_level(2)
             level.assert_called_once_with(self.game, 2)
+        with patch("ui.level_select.LevelSelectScreen") as select:
+            self.game.show_level_select()
+            select.assert_called_once_with(self.game)
+
+    def test_best_stars(self) -> None:
+        """Stars start empty, then fill. Worse never lowers best."""
+        self.assertEqual(self.game.best_stars(1), 0)
+        self.game.record_stars(1, 2)
+        self.game.record_stars(1, 1)
+        self.assertEqual(self.game.best_stars(1), 2)
 
     def test_run_until_quit(self) -> None:
         """run() keeps looping until it sees QUIT (events and display are mocked)."""
