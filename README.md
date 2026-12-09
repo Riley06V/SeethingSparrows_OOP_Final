@@ -68,7 +68,7 @@ Once Docker is installed and configured:
 
 You can install the required Python packages directly on your machine.
 
-1. Install Python 3.14 or a compatible version.
+1. Install Python 3.12 or a compatible version.
 
 2. Clone the project repository:
 
@@ -77,13 +77,13 @@ You can install the required Python packages directly on your machine.
    cd SeethingSparrows_OOP_Final
    ```
 
-4. Install the project dependencies either directly on your machine or in a virtual environment:
+3. Install the project dependencies either directly on your machine or in a virtual environment:
 
    ```bash
    python -m pip install -r requirements.txt
    ```
 
-5. Launch the game:
+4. Launch the game:
 
    ```bash
    python FinalProject/src/main.py
@@ -105,7 +105,6 @@ Clear all cats to complete a level. Completing a level awards one star, with add
 
 Screenshots are saved in `FinalProject/screenshots/` and show manual testing, testing results, and various game states.
 
-```markdown
 ![Main Menu](FinalProject/screenshots/Main%20Menu.png)
 
 ![Level Selection](FinalProject/screenshots/Level%20Select.png)
@@ -113,7 +112,6 @@ Screenshots are saved in `FinalProject/screenshots/` and show manual testing, te
 ![Gameplay](FinalProject/screenshots/Gameplay.png)
 
 ![Level Cleared](FinalProject/screenshots/Level%20Cleared.png)
-```
 
 ## How to Test
 
@@ -127,7 +125,7 @@ From the repository root, run:
 make test
 ```
 
-This command runs the tests in `FinalProject/tests`, which should all pass and result in 100% coverage. In addition, the `make all` command runs style checking, type checking, security checking, testing, and cleanup. The security check uses Bandit.
+This command runs the automated tests in `FinalProject/tests` and generates a code coverage report. The project aims for 100% test coverage. In addition, the `make all` command runs style checking, type checking, security checking, testing, and cleanup. The security check uses Bandit. Note these tests can be run inside Docker.
 
 ## Object-Oriented Design
 
@@ -174,9 +172,12 @@ The project uses several object-oriented principles and design patterns:
 
 ## Self-Assessment
 
-**Team Self-Grade:** 
+**Team Self-Grade:** 92/100
 
-**Justification:**
+**Justification:** Use of design patterns, fundamental OOD concepts, and modularity were the focus of the project. All individual contributions were meaningful, and all requirements have been met. However:
+- We deduct 5 points for a lack of preparation during the presentation, as our team did not prepare slides beforehand.
+- We deduct 2 points for communication issues and a lack of timeliness with regards to the core functionality of the project.
+- We deduct 1 point for not updating the UML diagrams from our original plan, for although 4+1 Views was utilized, they were difficult to explain.
 
 ## Sources
 
