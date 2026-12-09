@@ -27,7 +27,7 @@ class Slingshot:
         self.bird: Bird = bird
         self.position: pymunk.Vec2d = pymunk.Vec2d(x, y)
 
-        # Bird's resting position relative to the slingshot.
+        # Bird's resting position relative to the slingshot
         self.bird_offset: pymunk.Vec2d = pymunk.Vec2d(-15, 50)
         self.bird_position: pymunk.Vec2d = self.position + self.bird_offset
 
